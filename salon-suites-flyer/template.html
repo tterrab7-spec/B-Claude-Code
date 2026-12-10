@@ -1,0 +1,96 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Salon Suites of Newport News</title>
+<style>
+@page{size:8.5in 11in;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#141418;--red:#D7263D;--cream:#F6F1EA;--line:#e3dbd0;--mute:#6b6660}
+body{width:816px;height:1056px;font-family:"Inter",sans-serif;color:var(--ink);background:var(--cream);-webkit-print-color-adjust:exact;print-color-adjust:exact;overflow:hidden}
+.d{font-family:"Inter Display","Inter",sans-serif}
+.hero{position:relative;height:379px;background:url(assets/lobby.jpg) center 40%/cover}
+.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(12,12,16,.88) 0%,rgba(12,12,16,.55) 42%,rgba(12,12,16,.05) 75%),linear-gradient(0deg,rgba(12,12,16,.75) 0%,rgba(12,12,16,0) 45%)}
+.brand{position:absolute;left:44px;top:34px;color:#fff;display:flex;align-items:center;gap:12px}
+.brand .bar{width:5px;height:40px;background:var(--red);border-radius:3px}
+.brand b{display:block;font-size:21px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;line-height:1.05}
+.brand span{font-size:12.5px;letter-spacing:.3em;text-transform:uppercase;opacity:.85}
+.head{position:absolute;left:44px;bottom:30px;color:#fff;width:540px}
+.eyebrow{font-size:12.5px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:#ff8d9b;margin-bottom:10px}
+h1{font-size:52px;line-height:.98;font-weight:800;letter-spacing:-.025em}
+h1 em{font-style:normal;color:#ff5a70}
+.sub{margin-top:12px;font-size:15.5px;line-height:1.42;opacity:.93;max-width:480px}
+.badge{position:absolute;right:38px;top:30px;width:168px;height:168px;border-radius:50%;background:var(--red);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;transform:rotate(7deg);box-shadow:0 10px 30px rgba(0,0,0,.4);border:3px solid #fff;outline:2px dashed rgba(255,255,255,.0)}
+.badge small{font-size:10.5px;font-weight:800;letter-spacing:.2em;text-transform:uppercase}
+.badge strong{font-size:__BADGE_SIZE__px;font-weight:800;line-height:1;margin:6px 0 5px;letter-spacing:-.02em}
+.badge i{font-style:normal;font-size:11.5px;font-weight:600;line-height:1.25;padding:0 18px}
+.prices{background:var(--ink);color:#fff;display:grid;grid-template-columns:repeat(3,1fr);padding:16px 44px 17px}
+.price{padding:0 22px;border-left:1px solid rgba(255,255,255,.16)}
+.price:first-child{padding-left:0;border:0}
+.price .k{font-size:11.5px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:#ff8d9b}
+.price .v{font-size:44px;font-weight:800;letter-spacing:-.03em;line-height:1.05;margin-top:2px}
+.price .v sup{font-size:22px;vertical-align:top;position:relative;top:7px;margin-right:1px}
+.price .v span{font-size:16px;font-weight:600;letter-spacing:0;opacity:.7;margin-left:3px}
+.price .n{font-size:12.5px;opacity:.72;margin-top:1px}
+.mid{display:grid;grid-template-columns:292px 1fr;gap:28px;padding:22px 44px 13px}
+h2{font-size:23px;font-weight:800;letter-spacing:-.015em;line-height:1.1}
+h2 em{font-style:normal;color:var(--red)}
+.lead{font-size:12.5px;color:var(--mute);margin:5px 0 12px;line-height:1.4}
+ul{list-style:none}
+li{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600;padding:5px 0;border-bottom:1px solid var(--line)}
+li:last-child{border:0}
+li:before{content:"";flex:none;width:20px;height:20px;border-radius:50%;background:var(--red) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/cover}
+.grid{display:grid;grid-template-columns:1.55fr 1fr;grid-template-rows:108px 108px;gap:8px}
+.ph{position:relative;border-radius:10px;overflow:hidden;background-size:cover;background-position:center}
+.ph span{position:absolute;left:8px;bottom:8px;background:rgba(15,15,18,.82);color:#fff;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:4px 8px;border-radius:5px}
+.grow{margin:0 44px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px 22px;display:grid;grid-template-columns:190px 1fr 1fr;gap:22px;align-items:center}
+.grow h2{font-size:20px}
+.g b{display:block;font-size:14px;font-weight:800;margin-bottom:3px}
+.g p{font-size:12px;line-height:1.42;color:#4d4944}
+.g{padding-left:18px;border-left:3px solid var(--red)}
+.who{padding:12px 44px 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.who .t{font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--mute);margin-right:4px}
+.pill{font-size:12.5px;font-weight:700;border:1.5px solid var(--ink);border-radius:99px;padding:4px 12px}
+.cta{position:absolute;left:0;right:0;bottom:0;height:150px;background:var(--red);color:#fff;padding:0 44px;display:flex;align-items:center;justify-content:space-between}
+.cta .l small{font-size:12px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;opacity:.9}
+.cta h3{font-size:27px;font-weight:800;letter-spacing:-.02em;line-height:1.08;margin:3px 0 7px}
+.phone{font-size:46px;font-weight:800;letter-spacing:-.02em;line-height:1}
+.phone span{font-size:15px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;display:inline-block;vertical-align:middle;margin-right:12px;background:var(--ink);padding:7px 11px;border-radius:6px;position:relative;top:-7px}
+.qr{background:#fff;border-radius:14px;padding:8px 8px 6px;text-align:center;color:var(--ink);box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.qr img{width:104px;height:104px;display:block}
+.qr b{font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+</style></head><body>
+<div class="hero">
+  <div class="brand"><div class="bar"></div><div><b class="d">Salon Suites</b><span>of Newport News</span></div></div>
+  <div class="badge d"><small>__BADGE_TOP__</small><strong>__BADGE_MAIN__</strong><i>__BADGE_SUB__</i></div>
+  <div class="head">
+    <div class="eyebrow">Private suites now leasing</div>
+    <h1 class="d">Your suite.<br>Your clients.<br><em>Your rules.</em></h1>
+    <p class="sub">Stop splitting commission. Run your own business from a private, move-in ready suite, on the schedule that fits you.</p>
+  </div>
+</div>
+<div class="prices d">
+  <div class="price"><div class="k">Daily</div><div class="v"><sup>$</sup>35<span>&amp; up</span></div><div class="n">Try it out, no long commitment</div></div>
+  <div class="price"><div class="k">Weekly</div><div class="v"><sup>$</sup>125<span>&amp; up</span></div><div class="n">Build your book week by week</div></div>
+  <div class="price"><div class="k">Monthly</div><div class="v"><sup>$</sup>450<span>&amp; up</span></div><div class="n">Best value for full-time pros</div></div>
+</div>
+<div class="mid">
+  <div>
+    <h2 class="d">One rent. <em>Everything included.</em></h2>
+    <p class="lead">No surprise bills. Bring your tools and your talent.</p>
+    <ul><li>All utilities</li><li>High-speed WiFi</li><li>Digital door lock on your suite</li><li>Shampoo bowls</li><li>Dryers</li></ul>
+  </div>
+  <div class="grid">
+    <div class="ph" style="background-image:url(assets/bowls.jpg)"><span>Shampoo bowls</span></div>
+    <div class="ph" style="background-image:url(assets/lock.jpg);background-position:40% 40%"><span>Keyless entry</span></div>
+    <div class="ph" style="background-image:url(assets/suite.jpg);background-position:center 60%"><span>Move-in ready suites</span></div>
+    <div class="ph" style="background-image:url(assets/exterior.jpg);background-position:50% 12%"><span>Easy to find</span></div>
+  </div>
+</div>
+<div class="grow">
+  <h2 class="d">We help you <em>grow,</em> not just rent.</h2>
+  <div class="g"><b>Digital marketing help</b><p>Support getting found online and filling your chair with new clients.</p></div>
+  <div class="g"><b>A network from day one</b><p>Introductions to CPAs, attorneys, insurance pros and other contacts who help you build it right.</p></div>
+</div>
+<div class="who"><span class="t">Perfect for</span><span class="pill">Barbers</span><span class="pill">Stylists</span><span class="pill">Braiders</span><span class="pill">Locticians</span><span class="pill">Nail Techs</span><span class="pill">&amp; more</span></div>
+<div class="cta d">
+  <div class="l"><small>Suites are limited</small><h3>Tour a suite this week.</h3><div class="phone"><span>Call or text</span>757-741-7191</div></div>
+  <div class="qr"><img src="assets/qr.png"><b>Scan to text us</b></div>
+</div>
+</body></html>
