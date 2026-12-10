@@ -5,7 +5,7 @@
 :root{--ink:#141418;--red:#D7263D;--cream:#F6F1EA;--line:#e3dbd0;--mute:#6b6660}
 body{width:816px;height:1056px;font-family:"Inter",sans-serif;color:var(--ink);background:var(--cream);-webkit-print-color-adjust:exact;print-color-adjust:exact;overflow:hidden}
 .d{font-family:"Inter Display","Inter",sans-serif}
-.hero{position:relative;height:379px;background:url(assets/lobby.jpg) center 40%/cover}
+.hero{position:relative;height:368px;background:url(assets/lobby.jpg) center 40%/cover}
 .hero:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(12,12,16,.88) 0%,rgba(12,12,16,.55) 42%,rgba(12,12,16,.05) 75%),linear-gradient(0deg,rgba(12,12,16,.75) 0%,rgba(12,12,16,0) 45%)}
 .brand{position:absolute;left:44px;top:34px;color:#fff;display:flex;align-items:center;gap:12px}
 .brand .bar{width:5px;height:40px;background:var(--red);border-radius:3px}
@@ -31,12 +31,12 @@ h1 em{font-style:normal;color:#ff5a70}
 .mid{display:grid;grid-template-columns:292px 1fr;gap:28px;padding:22px 44px 13px}
 h2{font-size:23px;font-weight:800;letter-spacing:-.015em;line-height:1.1}
 h2 em{font-style:normal;color:var(--red)}
-.lead{font-size:12.5px;color:var(--mute);margin:5px 0 12px;line-height:1.4}
+.lead{font-size:12.5px;color:var(--mute);margin:5px 0 8px;line-height:1.4}
 ul{list-style:none}
-li{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600;padding:5px 0;border-bottom:1px solid var(--line)}
+li{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600;padding:3.5px 0;border-bottom:1px solid var(--line)}
 li:last-child{border:0}
 li:before{content:"";flex:none;width:20px;height:20px;border-radius:50%;background:var(--red) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/cover}
-.grid{display:grid;grid-template-columns:1.55fr 1fr;grid-template-rows:108px 108px;gap:8px}
+.grid{display:grid;grid-template-columns:1.55fr 1fr;grid-template-rows:1fr 1fr;gap:8px}
 .ph{position:relative;border-radius:10px;overflow:hidden;background-size:cover;background-position:center}
 .ph span{position:absolute;left:8px;bottom:8px;background:rgba(15,15,18,.82);color:#fff;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:4px 8px;border-radius:5px}
 .grow{margin:0 44px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px 22px;display:grid;grid-template-columns:190px 1fr 1fr;gap:22px;align-items:center}
@@ -62,7 +62,7 @@ li:before{content:"";flex:none;width:20px;height:20px;border-radius:50%;backgrou
   <div class="head">
     <div class="eyebrow">Private suites now leasing</div>
     <h1 class="d">Your suite.<br>Your clients.<br><em>Your rules.</em></h1>
-    <p class="sub">Stop splitting commission. Run your own business from a private suite with 24-hour access, on your schedule.</p>
+    <p class="sub">Stop splitting commission. Run your own business from a private, move-in ready suite, on the schedule that fits you.</p>
   </div>
 </div>
 <div class="prices d">
@@ -73,7 +73,8 @@ li:before{content:"";flex:none;width:20px;height:20px;border-radius:50%;backgrou
 <div class="mid">
   <div>
     <h2 class="d">One rent. <em>Everything included.</em></h2>
-    <ul style="margin-top:8px"><li>24-hour access to your suite</li><li>All utilities</li><li>High-speed WiFi</li><li>Digital door lock on your suite</li><li>Shampoo bowls</li><li>Dryers</li></ul>
+    <p class="lead">No surprise bills. Bring your tools and your talent.</p>
+    <ul><li>24-hour access to your suite</li><li>All utilities</li><li>High-speed WiFi</li><li>Digital door lock on your suite</li><li>Shampoo bowls</li><li>Dryers</li></ul>
   </div>
   <div class="grid">
     <div class="ph" style="background-image:url(assets/bowls.jpg)"><span>Shampoo bowls</span></div>
