@@ -88,6 +88,35 @@ td.u{color:var(--acc2);font-weight:700}td.o{color:var(--warn)}td.oo{color:var(--
 dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:16px;max-width:90vw;padding:18px}
 dialog::backdrop{background:rgba(0,0,0,.6)}
 @media(min-width:700px){body{max-width:520px;margin:0 auto;border-left:1px solid var(--line);border-right:1px solid var(--line)}}
+/* v2: battles, XP, bolder look */
+[hidden]{display:none!important}
+:root{--pop:#ff4fa3;--sky:#3ad4ff}
+body{background:radial-gradient(120% 55% at 100% 0,#27123f 0,transparent 62%),radial-gradient(90% 45% at 0 100%,#0f2d1d 0,transparent 60%),var(--bg)}
+h1{font-size:28px;font-weight:900;font-style:italic;text-transform:uppercase;letter-spacing:-.02em;line-height:1.05;background:linear-gradient(90deg,var(--acc),var(--sky));-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:8px}
+h2{color:var(--pop);font-weight:800}
+.card{border-radius:18px;background:linear-gradient(160deg,#17281f,#111a16)}
+button,.btn{border-radius:99px}
+button.pri{background:linear-gradient(90deg,var(--acc),#5dffb0);border-color:transparent;text-transform:uppercase;font-weight:800;letter-spacing:.03em}
+.list>button{border-radius:16px}
+input,select{border-radius:14px}
+nav button.on{text-shadow:0 0 12px rgba(182,242,74,.6)}
+.holebar .num{font-weight:900;font-style:italic;text-transform:uppercase}
+.big{font-weight:900;font-style:italic}
+.chip{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:13px;padding:5px 12px;border-radius:99px;border:2px solid var(--pc,var(--line));color:var(--pc,var(--ink));background:none;min-height:34px}
+.chip.on{background:var(--pc,var(--acc));color:#0b1410}
+.pcard{border-left:5px solid var(--pc)}
+.pcard .step button{width:40px;min-height:40px;border-radius:50%}.pcard .step b{min-width:28px}
+.pname{color:var(--pc);font-weight:900;text-transform:uppercase;font-style:italic;letter-spacing:.02em}
+.mstat{text-align:center;padding:10px;border-radius:14px;background:rgba(0,0,0,.55);border:1px dashed var(--pop);margin:10px 0;font-size:15px}
+.clubtip{font-size:13px;text-align:center;color:var(--mute);margin:-2px 0 8px}.clubtip b{color:var(--ink)}
+.xp{height:10px;border-radius:99px;background:#0a120e;border:1px solid var(--line);overflow:hidden;margin:6px 0}.xp i{display:block;height:100%;background:linear-gradient(90deg,var(--pop),var(--acc))}
+.badges{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.badge{border:1px solid var(--line);border-radius:14px;padding:9px 5px;text-align:center;font-size:10px;line-height:1.3;color:var(--mute);opacity:.5}
+.badge b{display:block;font-size:12px}.badge.got{opacity:1;border-color:var(--acc);color:var(--ink)}.badge.got b{color:var(--acc)}
+.tp{display:grid;grid-template-columns:1fr 1.5fr 1fr;align-items:center;text-align:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.tp:last-child{border:0}.tp b{font-size:20px;font-variant-numeric:tabular-nums}.tp span{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+td.win{background:rgba(182,242,74,.1)}td sub{color:var(--mute);font-weight:400;font-size:10px}td i.rd{color:var(--pop);font-style:normal}
+details.card summary{font-weight:700;cursor:pointer}
 </style>
 </head>
 <body>
@@ -108,7 +137,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const safeUrl=u=>/^https?:\/\//i.test(String(u||''))?esc(u):'#';
 const money=m=>'$'+(m/1e6).toFixed(m%1e4?3:2);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const S=Object.assign({key:'',code:'',hcp:'',driver:'',gender:'M',stimp:10,round:null,history:[],swings:[],spend:{day:'',total:0,by:{}},balance:null,noWind:false,tab:'play'},store.get('ph.state',{}));
+const S=Object.assign({key:'',code:'',hcp:'',driver:'',gender:'M',stimp:10,round:null,history:[],swings:[],spend:{day:'',total:0,by:{}},balance:null,noWind:false,tab:'play',name:'',crew:[],xp:0,badges:{}},store.get('ph.state',{}));
 const save=()=>store.set('ph.state',S);
 let CFG={mode:'direct'};
 
@@ -217,11 +246,20 @@ V.gate=v=>{v.innerHTML=`<h1>Pin High</h1><p class="mute">Enter the tester access
 /* ---------- PLAY: course picker ---------- */
 V.play=v=>S.round?V.hole(v):V.pick(v);
 V.pick=v=>{
-  v.innerHTML=`<h1>Pin High</h1><p class="mute">Find a course and start a round.</p>
+  const L=level();
+  v.innerHTML=`<div class="row"><h1 class="grow">Pin High</h1><button class="chip" id="lvl" style="--pc:var(--pop)">LV ${L.i+1} · ${esc(L.name)}</button></div><p class="mute">Find a course. Play solo or start a battle.</p>
+  ${S.name?'':`<div class="card"><label style="margin-top:0">What do we call you?</label><div class="row"><input id="nm" class="grow" maxlength="14" placeholder="Name or gamer tag"><button id="nmok">Save</button></div></div>`}
   <div class="row" style="margin-top:12px"><input id="q" class="grow" placeholder="Course name or city, ST" enterkeyhint="search"><button class="pri" id="go">Search</button></div>
   <button id="near" style="width:100%;margin-top:8px">Courses near me</button>
   <div id="res" class="list"></div>
-  ${S.history.length?`<h2>Recent rounds</h2><div class="list">${S.history.slice(0,5).map(r=>`<button data-c="${esc(r.courseId)}"><b>${esc(r.name)}</b><span class="mute small">${esc(r.date)} · ${r.gross} gross${r.holes<r.total?` thru ${r.holes}`:''}${r.pts!=null?` · ${r.pts} pts`:''}</span></button>`).join('')}</div>`:''}`;
+  ${S.history.length?`<h2>Recent rounds</h2><div class="list">${S.history.slice(0,5).map(r=>`<button data-c="${esc(r.courseId)}"><b>${esc(r.name)}</b><span class="mute small">${esc(r.date)} · ${r.vs?esc(r.vs.map(x=>x.n+' '+x.g).join(' vs '))+(r.win?' · '+esc(r.win)+' won':' · tied'):`${r.gross} strokes${r.holes<r.total?` thru ${r.holes}`:''}${r.pts!=null?` · ${r.pts} pts`:''}`}</span></button>`).join('')}</div>`:''}
+  <details class="card"><summary>New to golf? The 30 second cheat sheet</summary>
+    <p class="small"><b>Front, Center, Back</b> are the yards from you to the front, middle and back of the green. When in doubt, play the Center number.</p>
+    <p class="small"><b>Par</b> is the target score for a hole. One under is a birdie, one over is a bogey. Nobody pars everything.</p>
+    <p class="small"><b>Club idea</b> is a starting guess based on how far you hit driver. Set that in More and it gets smarter.</p>
+    <p class="small"><b>Read green</b>: tap where your ball is, tap where the hole is, and it tells you where to aim.</p></details>`;
+  $('#lvl',v).onclick=()=>go('more');
+  const nb=$('#nmok',v);if(nb)nb.onclick=()=>{const n=$('#nm',v).value.trim();if(n){S.name=n;save();V.pick(v)}};
   const res=$('#res',v);
   const run=async a=>{res.innerHTML='<p class="mute"><span class="spin"></span>Searching</p>';
     try{const d=await api('search_courses',a);
@@ -238,18 +276,22 @@ V.course=async(v,id)=>{
   v.innerHTML='<p class="mute"><span class="spin"></span>Loading course</p>';
   try{
     const [c,t]=await Promise.all([api('get_course',{courseId:id},{cache:1}),api('list_tees',{courseId:id},{cache:1}).catch(()=>({tees:[]}))]);
-    const tees=t.tees||[];let pick=Math.max(0,tees.findIndex(x=>x.gender===S.gender));
+    const tees=t.tees||[],rivals=[];let pick=Math.max(0,tees.findIndex(x=>x.gender===S.gender));
     const draw=()=>{v.innerHTML=`<button class="sm ghost" id="back">‹ Courses</button><h1>${esc(c.name)}</h1>
       <p class="mute">${esc([c.city,c.state].filter(Boolean).join(', '))} · ${c.holes||'?'} holes${c.access?' · '+esc(c.access):''} <span class="pill ${c.holeGeometryAvailable?'ok':'no'}">${c.holeGeometryAvailable?'GPS ready':'scorecard only'}</span></p><p class="tiny mute">Course ID ${esc(c.id)}</p>
       <h2>Tees</h2><div class="row wrap">${tees.map((x,i)=>`<button class="sm ${i===pick?'sel':''}" data-i="${i}">${esc(x.name)} ${esc(x.gender||'')}</button>`).join('')||'<span class="mute">No tee sets on record. You can still play with GPS.</span>'}</div>
       ${tees.length?'<button class="sm ghost" id="rec" style="margin-top:8px">Which tee should I play?</button><p id="recout" class="small mute"></p>':''}
-      <button class="pri" id="start" style="width:100%;margin-top:14px">Start round</button>
+      <h2>Who's playing</h2><div class="card"><div class="row wrap"><span class="chip on" style="--pc:${PC[0]}">${esc(myName())}</span>${rivals.map((n,i)=>`<button class="chip on" data-x="${i}" style="--pc:${PC[i+1]}">${esc(n)} ✕</button>`).join('')}</div>
+        ${rivals.length<3?`<div class="row" style="margin-top:10px"><input id="rv" class="grow" maxlength="14" placeholder="Add a rival" enterkeyhint="done"><button id="addrv">Add</button></div>${S.crew.filter(n=>!rivals.includes(n)).length?`<div class="row wrap" style="margin-top:8px">${S.crew.filter(n=>!rivals.includes(n)).map(n=>`<button class="chip" data-cr="${esc(n)}">+ ${esc(n)}</button>`).join('')}</div>`:''}`:''}
+        <p class="tiny mute" style="margin-bottom:0">One phone keeps score for everyone. Add up to 3 rivals to make it a battle.</p></div>
+      <button class="pri" id="start" style="width:100%;margin-top:14px">${rivals.length?'Start battle':'Start round'}</button>
       <h2>Tee times</h2><div class="row"><input type="date" id="date" class="grow" value="${new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10)}"><button id="tt">Search</button></div><div id="ttout"></div>`;
       $('#back',v).onclick=()=>V.pick(v);
-      v.onclick=e=>{const b=e.target.closest('button[data-i]');if(b){pick=+b.dataset.i;draw()}};
+      v.onclick=e=>{const b=e.target.closest('button[data-i]');if(b){pick=+b.dataset.i;return draw()}const x=e.target.closest('button[data-x]');if(x){rivals.splice(+x.dataset.x,1);return draw()}const cr=e.target.closest('button[data-cr]');if(cr&&rivals.length<3){rivals.push(cr.dataset.cr);draw()}};
+      const addRv=()=>{const n=$('#rv',v).value.trim();if(!n)return;if(n===myName()||rivals.includes(n))return toast('That name is already in.');rivals.push(n);draw()};const ab=$('#addrv',v);if(ab){ab.onclick=addRv;$('#rv',v).onkeydown=e=>{if(e.key==='Enter')addRv()}}
       const rec=$('#rec',v);if(rec)rec.onclick=async()=>{if(!S.driver&&S.hcp==='')return toast('Add your driver distance or handicap in More → Settings first.');
         try{const a={courseId:id,gender:S.gender};if(S.driver)a.driverYards=+S.driver;if(S.hcp!=='')a.handicapIndex=+S.hcp;const r=await api('recommend_tee',a);$('#recout',v).textContent=r.reason||'';const i=tees.findIndex(x=>x.name===r.recommended.name&&x.gender===r.recommended.gender);if(i>=0){pick=i;const keep=r.reason;draw();$('#recout',v).textContent=keep}}catch(e){toast(e.message)}};
-      $('#start',v).onclick=()=>startRound(v,c,tees[pick]);
+      $('#start',v).onclick=()=>{const pend=$('#rv',v)&&$('#rv',v).value.trim();if(pend&&rivals.length<3&&pend!==myName()&&!rivals.includes(pend))rivals.push(pend);startRound(v,c,tees[pick],rivals)};
       $('#tt',v).onclick=async()=>{const o=$('#ttout',v);o.innerHTML='<p class="mute"><span class="spin"></span>Checking the tee sheet</p>';
         try{const d=await api('search_tee_times',{courseId:id,date:$('#date',v).value});const times=d.teeTimes||d.times||d.results||[];
           if(times.length)o.innerHTML='<div class="list">'+times.slice(0,30).map(x=>`<a class="btn" style="width:100%;justify-content:space-between;margin:6px 0" target="_blank" rel="noopener" href="${safeUrl(x.bookUrl||x.bookingUrl||d.bookingUrl)}"><b>${esc(x.time||x.localTime||x.startTime||'')}</b><span class="mute small">${esc([x.price!=null?(typeof x.price==='number'?'$'+x.price:x.price):'',x.spots!=null?x.spots+' spots':x.openSpots!=null?x.openSpots+' spots':'',x.holes?x.holes+' holes':''].filter(Boolean).join(' · '))}</span></a>`).join('')+'</div>';
@@ -258,7 +300,7 @@ V.course=async(v,id)=>{
     };draw();
   }catch(e){fail(v,e,()=>V.course(v,id))}
 };
-async function startRound(v,c,tee){
+async function startRound(v,c,tee,rivals=[]){
   v.innerHTML='<p class="mute"><span class="spin"></span>Setting up your round</p>';
   try{
     let holes=[],hcp=null;
@@ -268,46 +310,115 @@ async function startRound(v,c,tee){
     if(!holes.length)holes=geo.map(g=>({number:g.number,par:g.par,yards:g.yards,strokeIndex:null,strokesReceived:0}));
     if(!holes.length)throw new Error('No scorecard or hole data on record for this course.');
     const cov={};geo.forEach(g=>cov[g.number]=g.coverage||{});
-    S.round={courseId:c.id,name:c.name,tee:tee?tee.name:null,gender:tee?tee.gender:null,holes,hcp,cov,geo:geo.length>0,scores:{},cur:holes[0].number,started:Date.now()};
-    save();for(const k in H)delete H[k];startGPS();render();
-  }catch(e){fail(v,e,()=>startRound(v,c,tee))}
+    S.round={courseId:c.id,name:c.name,tee:tee?tee.name:null,gender:tee?tee.gender:null,holes,hcp,cov,geo:geo.length>0,players:[{id:'p1',name:myName()},...rivals.map((n,i)=>({id:'p'+(i+2),name:n}))],sc:{},cur:holes[0].number,started:Date.now()};
+    S.crew=[...new Set([...rivals,...S.crew])].slice(0,8);save();for(const k in H)delete H[k];startGPS();render();
+  }catch(e){fail(v,e,()=>startRound(v,c,tee,rivals))}
 }
-function endRound(){const r=S.round;if(!r)return;const t=totals(r);
-  if(t.holes)S.history.unshift({courseId:r.courseId,name:r.name,date:new Date(r.started).toLocaleDateString(),tee:r.tee,gross:t.gross,net:t.net,pts:r.hcp?t.pts:null,holes:t.holes,total:r.holes.length});
-  S.history=S.history.slice(0,30);S.round=null;save();for(const k in H)delete H[k];render()}
-function totals(r){let gross=0,net=0,pts=0,par=0,holes=0,putts=0;for(const h of r.holes){const s=r.scores[h.number];if(!s||!s.g)continue;holes++;gross+=s.g;par+=h.par;const sr=h.strokesReceived||0;net+=s.g-sr;pts+=Math.max(0,2+h.par+sr-s.g);putts+=s.p||0}return {gross,net,pts,par,holes,putts}}
+/* ---------- players, battles, XP ---------- */
+const PC=['#b6f24a','#ff4fa3','#3ad4ff','#ffa63a'];
+const LEVELS=['Range Rat','Weekend Hacker','Fairway Finder','Pin Seeker','Stick','Tour Sauce'];
+const BADGES={first_round:['First Loop','Finish 9 holes'],first_par:['Par Train','Make your first par'],first_birdie:['Birdie Juice','Make your first birdie'],no_3putt:['No Three-Jacks','9+ holes without a three-putt'],green_reader:['Green Whisperer','Read 5 greens in one round'],sniper:['Sniper','Three one-putts in one round'],battle_w:['Battle Winner','Win a battle'],swing_lab:['Lab Rat','Analyze your first swing'],broke_100:['Broke 100','18 holes under 100'],broke_90:['Broke 90','18 holes under 90'],broke_80:['Broke 80','18 holes under 80']};
+const level=()=>{const i=Math.floor((S.xp||0)/400);return {i,name:LEVELS[Math.min(i,LEVELS.length-1)],into:(S.xp||0)%400}};
+const myName=()=>S.name||'You';
+function mig(r){if(r&&!r.sc){r.players=[{id:'p1',name:myName()}];r.sc={p1:r.scores||{}};delete r.scores}return r}
+function note(html,btn='Nice'){const d=$('#dlg');d.innerHTML=html+`<button class="pri" style="width:100%;margin-top:14px">${esc(btn)}</button>`;d.onclick=e=>{if(e.target.closest('button'))d.close()};d.showModal()}
+function totals(r,pid='p1'){const m=r.sc[pid]||{},me=pid==='p1',t={gross:0,net:0,pts:0,par:0,holes:0,putts:0,puttHoles:0,one:0,three:0,pars:0,birdies:0,eagles:0,reads:0,readH:0,readP:0,noH:0,noP:0,best:null};
+  for(const h of r.holes){const s=m[h.number];if(!s)continue;if(s.rd)t.reads+=s.rd;if(!s.g)continue;const sr=me?(h.strokesReceived||0):0,d=s.g-h.par;
+    t.holes++;t.gross+=s.g;t.par+=h.par;t.net+=s.g-sr;t.pts+=Math.max(0,2+h.par+sr-s.g);
+    if(d===0)t.pars++;else if(d===-1)t.birdies++;else if(d<=-2)t.eagles++;if(!t.best||d<t.best.d)t.best={d,n:h.number};
+    if(s.p!=null){t.putts+=s.p;t.puttHoles++;if(s.p<=1)t.one++;if(s.p>=3)t.three++;if(s.rd){t.readH++;t.readP+=s.p}else{t.noH++;t.noP+=s.p}}}
+  return t}
+const common=r=>r.holes.filter(h=>r.players.every(p=>((r.sc[p.id]||{})[h.number]||{}).g));
+function battle(r){const hs=common(r),rows=r.players.map((p,i)=>{let g=0,pu=0;for(const h of hs){const s=r.sc[p.id][h.number];g+=s.g;pu+=s.p||0}return {p,i,g,pu,w:0}});
+  for(const h of hs){const gs=r.players.map(p=>r.sc[p.id][h.number].g),m=Math.min(...gs);if(gs.filter(x=>x===m).length===1)rows[gs.indexOf(m)].w++}
+  const sorted=[...rows].sort((a,b)=>a.g-b.g||a.pu-b.pu),tie=sorted.length>1&&sorted[0].g===sorted[1].g&&sorted[0].pu===sorted[1].pu;
+  return {thru:hs.length,rows,sorted,leader:hs.length&&!tie?sorted[0]:null,onPutts:hs.length>0&&!tie&&sorted.length>1&&sorted[0].g===sorted[1].g}}
+function battleLine(r){const b=battle(r);if(!b.thru)return 'Battle on. Enter scores to see who is up.';
+  if(r.players.length===2){const d=b.rows[1].g-b.rows[0].g,k=d>0?0:1;
+    return `${d===0?`<b>All square</b>${b.onPutts?` (${esc(b.leader.p.name)} ahead on putts)`:''}`:`<b style="color:${PC[k]}">${esc(b.rows[k].p.name)} up ${Math.abs(d)}</b>`} thru ${b.thru} · strokes ${b.rows[0].g} to ${b.rows[1].g}`}
+  return b.leader?`<b style="color:${PC[b.leader.i]}">${esc(b.leader.p.name)}</b> leads thru ${b.thru} · ${b.rows.map(x=>x.g).join(' / ')}`:`Tied thru ${b.thru}`}
+function award(r){const t=totals(r),got=[];let xp=t.holes*10+t.pars*20+t.birdies*50+t.eagles*150+t.one*15+t.reads*5;
+  const B=(k,c)=>{if(c&&!S.badges[k]){S.badges[k]=Date.now();got.push(k)}};
+  B('first_round',t.holes>=9);B('first_par',t.pars>0);B('first_birdie',t.birdies+t.eagles>0);B('no_3putt',t.puttHoles>=9&&t.three===0);B('green_reader',t.reads>=5);B('sniper',t.one>=3);
+  if(r.holes.length>=18&&t.holes===r.holes.length){B('broke_100',t.gross<100);B('broke_90',t.gross<90);B('broke_80',t.gross<80)}
+  let won=false;if(r.players.length>1){const b=battle(r);if(b.thru>=3&&b.leader&&b.leader.i===0){won=true;xp+=100;B('battle_w',true)}}
+  const before=level().i;S.xp=(S.xp||0)+xp;return {xp,got,won,up:level().i>before}}
+function endRound(){const r=S.round;if(!r)return;const t=totals(r),b=r.players.length>1?battle(r):null;let a=null;
+  if(t.holes||(b&&b.thru)){a=award(r);
+    S.history.unshift({courseId:r.courseId,name:r.name,date:new Date(r.started).toLocaleDateString(),tee:r.tee,gross:t.gross,net:t.net,pts:r.hcp?t.pts:null,holes:t.holes,total:r.holes.length,putts:t.putts,
+      vs:b&&b.thru?b.rows.map(x=>({n:x.p.name,g:x.g})):null,win:b&&b.leader?b.leader.p.name:null,thru:b?b.thru:null,
+      r:{name:r.name,tee:r.tee,started:r.started,players:r.players,sc:r.sc,hcp:r.hcp?{playingHandicap:r.hcp.playingHandicap,playingHandicapDisplay:r.hcp.playingHandicapDisplay}:null,holes:r.holes.map(h=>({number:h.number,par:h.par,yards:h.yards,strokesReceived:h.strokesReceived||0}))}})}
+  S.history=S.history.slice(0,30);S.round=null;viewRec=null;save();for(const k in H)delete H[k];for(const k in G)delete G[k];render();
+  if(a)note(`<div class="big">+${a.xp} XP</div><p>${b&&b.thru?(b.leader?`<b>${esc(b.leader.p.name)}</b> takes the battle${b.onPutts?' on fewer putts, tied on strokes at '+b.sorted[0].g:', '+b.sorted.map(x=>x.g).join(' to ')}.`:'The battle ends in a tie.'):'Round saved.'}</p>
+    ${a.up?`<p>Level up. You are now a <b>${esc(level().name)}</b>.</p>`:''}${a.got.length?`<p class="small mute">New badge${a.got.length>1?'s':''}: ${a.got.map(k=>`<b>${esc(BADGES[k][0])}</b>`).join(', ')}</p>`:''}`)}
+function clubFor(y){const d=+S.driver||220,bag=[['Driver',1],['3 wood',.9],['5 wood',.84],['Hybrid',.8],['5 iron',.72],['6 iron',.68],['7 iron',.63],['8 iron',.58],['9 iron',.53],['Pitching wedge',.48],['Gap wedge',.42],['Sand wedge',.36],['Lob wedge',.28]];
+  if(y<25)return 'Chip or putt it';if(y>d+5)return 'Driver. You will not get there in one, so tap the map to plan the next shot';
+  let pick=bag[0];for(const c of bag)if(c[1]*d>=y-3)pick=c;return `${pick[0]} (goes about ${Math.round(pick[1]*d)} for you)`}
+/* shareable card */
+function shareCard(r){const W=1080,Hh=1350,c=document.createElement('canvas');c.width=W;c.height=Hh;const x=c.getContext('2d');
+  const g=x.createLinearGradient(0,0,W,Hh);g.addColorStop(0,'#0b1410');g.addColorStop(1,'#1b0f2a');x.fillStyle=g;x.fillRect(0,0,W,Hh);
+  const F=(s,w=800)=>`${w} ${s}px -apple-system,Helvetica,Arial,sans-serif`,T=(t,px,py,f,col,al='left')=>{x.font=f;x.fillStyle=col;x.textAlign=al;x.fillText(t,px,py)};
+  const multi=r.players.length>1,b=multi?battle(r):null,Ts=r.players.map(p=>totals(r,p.id));
+  T('PIN HIGH',70,120,F(54,900),'#b6f24a');T(multi?'BATTLE':'ROUND',W-70,120,F(54,900),'#ff4fa3','right');
+  T(r.name.slice(0,38),70,190,F(36,600),'#f2f7f3');T(new Date(r.started).toLocaleDateString()+(multi&&b.thru?' · thru '+b.thru:Ts[0].holes?' · thru '+Ts[0].holes:''),70,240,F(30,500),'#8fa598');
+  const n=r.players.length,cw=(W-140)/n;
+  r.players.forEach((p,i)=>{const cx=70+cw*i+cw/2,sc=multi?b.rows[i].g:Ts[0].gross,win=multi&&b.leader&&b.leader.i===i;
+    if(win){x.fillStyle='rgba(182,242,74,.12)';x.fillRect(70+cw*i+8,290,cw-16,300)}
+    T(p.name.slice(0,12).toUpperCase(),cx,360,F(n>2?40:52,900),PC[i],'center');T(sc||'-',cx,510,F(n>2?130:170,900),'#fff','center');T(win?(b.onPutts?'WINS ON PUTTS':'WINNER'):'STROKES',cx,560,F(28,800),win?'#b6f24a':'#8fa598','center')});
+  const rows=statRows(r,b,Ts).slice(multi?1:0,multi?9:8);let y=670;
+  for(const row of rows){x.fillStyle='rgba(255,255,255,.06)';x.fillRect(70,y-44,W-140,66);if(n===1)T(row.label.toUpperCase(),110,y,F(24,700),'#8fa598');else T(row.label.toUpperCase(),W/2,n===2?y:y-20,F(n===2?24:18,700),'#8fa598','center');
+    if(n===2){T(row.txt[0],110,y,F(38,800),row.win===0?PC[0]:'#fff');T(row.txt[1],W-110,y,F(38,800),row.win===1?PC[1]:'#fff','right')}
+    else if(n===1)T(row.txt[0],W-110,y,F(38,800),'#fff','right');
+    else r.players.forEach((p,i)=>T(row.txt[i],70+cw*i+cw/2,y+12,F(28,800),row.win===i?PC[i]:'#fff','center'));
+    y+=78}
+  T('Played on Pin High',W/2,Hh-60,F(28,600),'#8fa598','center');return c}
+function statRows(r,b,Ts){const n=r.players.length,mk=(label,vals,txt,better)=>{let win=null;const nums=vals.filter(v=>v!=null);if(better&&nums.length===n&&n>1){const best=better==='low'?Math.min(...nums):Math.max(...nums);if(vals.filter(v=>v===best).length===1)win=vals.indexOf(best)}return {label,txt:txt||vals.map(v=>v==null?'-':String(v)),win}};
+  const per=(a,c)=>c?+(a/c).toFixed(2):null,rows=[];
+  if(b)rows.push(mk('Strokes',b.rows.map(x=>b.thru?x.g:null),null,'low'),mk('Holes won',b.rows.map(x=>x.w),null,'high'));else rows.push(mk('Strokes',[Ts[0].holes?Ts[0].gross:null]));
+  rows.push(mk('Putts',Ts.map(t=>t.puttHoles?t.putts:null),null,'low'),mk('One-putts',Ts.map(t=>t.one),null,'high'),mk('Three-putts',Ts.map(t=>t.puttHoles?t.three:null),null,'low'),
+    mk('Green reads used',Ts.map(t=>t.reads),null,'high'),mk('Putts a hole with a read',Ts.map(t=>per(t.readP,t.readH)),null,'low'),mk('Putts a hole without',Ts.map(t=>per(t.noP,t.noH)),null,'low'),
+    mk('Pars or better',Ts.map(t=>t.pars+t.birdies+t.eagles),null,'high'),mk('Best hole',Ts.map(t=>t.best?t.best.d:null),Ts.map(t=>t.best?rel(t.best.d)+' on '+t.best.n:'-'),'low'));
+  return rows}
+async function doShare(r){const c=shareCard(r);c.toBlob(async bl=>{const f=new File([bl],'pin-high.png',{type:'image/png'});
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:'Pin High'});return}}catch(e){if(e.name==='AbortError')return}
+  note(`<img alt="Battle card" src="${c.toDataURL('image/png')}" style="width:100%;border-radius:12px"><p class="small mute">Press and hold the picture to save or share it.</p>`,'Done')},'image/png')}
 
 /* ---------- PLAY: hole ---------- */
 let target=null,pl=null;
 V.hole=async v=>{
   const r=S.round,my=token,n=r.cur,hc=r.holes.find(h=>h.number===n)||r.holes[0],idx=r.holes.indexOf(hc);
   startGPS();target=null;pl=null;V.playLive=null;
-  const sc=r.scores[n]||{};
+  const multi=r.players.length>1;
   v.innerHTML=`<div class="holebar"><button class="sm ghost" id="prev" ${idx<=0?'disabled':''}>‹</button>
     <div class="grow"><span class="num">Hole ${n}</span><div class="meta">Par ${hc.par} · ${hc.yards||'–'} yd${hc.strokeIndex?' · SI '+hc.strokeIndex:''}${hc.strokesReceived?' · '+(hc.strokesReceived>0?'+':'')+hc.strokesReceived+' stroke'+(Math.abs(hc.strokesReceived)>1?'s':''):''}</div></div>
     <button class="sm ghost" id="next" ${idx>=r.holes.length-1?'disabled':''}>›</button></div>
   <div class="tiny mute">${esc(r.name)}${r.tee?' · '+esc(r.tee)+' tees':''}</div>
   <div class="yd"><div><small>FRONT</small><b id="yf">–</b></div><div class="c"><small>CENTER</small><b id="yc">–</b></div><div><small>BACK</small><b id="yb">–</b></div></div>
-  <div class="src" id="src"><i></i><span>Loading hole</span></div>
+  <div class="src" id="src"><i></i><span>Loading hole</span></div><div class="clubtip" id="club"></div>
   <div class="row"><button class="grow sm" id="pl">Plays like</button><button class="grow sm" id="wind" ${S.noWind?'hidden':''}>Wind</button><button class="grow sm" id="gbtn">Read green</button></div>
   <div id="plout" class="small mute" style="margin:6px 2px"></div>
   <div id="map"></div>
   <h2>Hazards ahead</h2><div class="card" id="haz"><span class="mute">–</span></div>
-  <h2>Score</h2><div class="card">
-    <div class="score"><span>Strokes</span><div class="step"><button data-k="g" data-d="-1">−</button><b id="sg">${sc.g||'–'}</b><button data-k="g" data-d="1">+</button></div></div>
-    <div class="score" style="margin-top:10px"><span>Putts</span><div class="step"><button data-k="p" data-d="-1">−</button><b id="sp">${sc.p!=null?sc.p:'–'}</b><button data-k="p" data-d="1">+</button></div></div>
-    <div class="small mute" id="snet" style="margin-top:8px"></div>
-    <button class="pri" id="save" style="width:100%;margin-top:10px">${idx>=r.holes.length-1?'Finish round':'Next hole ›'}</button></div>
+  ${multi?'<div class="mstat" id="mstat"></div>':''}
+  <h2>${multi?'Scores':'Score'}</h2>
+  ${r.players.map((p,i)=>{const s=(r.sc[p.id]||{})[n]||{},B=(k,d)=>`<button data-p="${p.id}" data-k="${k}" data-d="${d}">${d<0?'−':'+'}</button>`;
+    return `<div class="card pcard" style="--pc:${PC[i]}"><div class="row"><span class="pname grow">${esc(p.name)}</span><span class="pill ok" id="rd-${p.id}" ${s.rd?'':'hidden'}>read the green</span></div>
+    <div class="row" style="margin-top:8px"><div class="grow"><div class="tiny mute">STROKES</div><div class="step">${B('g',-1)}<b id="sg-${p.id}">${s.g||'–'}</b>${B('g',1)}</div></div>
+    <div class="grow"><div class="tiny mute">PUTTS</div><div class="step">${B('p',-1)}<b id="sp-${p.id}">${s.p!=null?s.p:'–'}</b>${B('p',1)}</div></div></div>
+    <div class="small mute" id="sn-${p.id}" style="margin-top:8px"></div></div>`}).join('')}
+  <button class="pri" id="save" style="width:100%;margin-top:4px">${idx>=r.holes.length-1?(multi?'Finish battle':'Finish round'):'Next hole ›'}</button>
   <button class="ghost sm" id="end" style="width:100%;margin-top:6px">End round</button>`;
   const mv=d=>{const j=idx+d;if(j>=0&&j<r.holes.length){r.cur=r.holes[j].number;save();render()}};
   $('#prev',v).onclick=()=>mv(-1);$('#next',v).onclick=()=>mv(1);
   $('#gbtn',v).onclick=()=>go('green');
-  $('#end',v).onclick=async()=>{if(await ask('<b>End this round?</b><p class="mute small">Your scores are saved to Recent rounds.</p>','End round'))endRound()};
-  const netLine=()=>{const s=r.scores[n];$('#snet',v).textContent=s&&s.g?`${rel(s.g-hc.par)} · net ${s.g-(hc.strokesReceived||0)}${r.hcp?' · '+Math.max(0,2+hc.par+(hc.strokesReceived||0)-s.g)+' pts':''}`:''};
-  netLine();
-  v.onclick=e=>{const b=e.target.closest('button[data-k]');if(!b)return;const s=r.scores[n]||(r.scores[n]={}),k=b.dataset.k,d=+b.dataset.d;
+  $('#end',v).onclick=async()=>{if(await ask('<b>End this round?</b><p class="mute small">Scores are saved to Rounds on the Card tab.</p>','End round'))endRound()};
+  const lines=()=>{for(const p of r.players){const s=(r.sc[p.id]||{})[n],sr=p.id==='p1'?(hc.strokesReceived||0):0;
+      $('#sn-'+p.id,v).textContent=s&&s.g?`${rel(s.g-hc.par)}${p.id==='p1'&&r.hcp?` · net ${s.g-sr} · ${Math.max(0,2+hc.par+sr-s.g)} pts`:''}${s.p===1?' · one-putt':s.p>=3?' · '+s.p+'-putt':''}`:''}
+    if(multi)$('#mstat',v).innerHTML=battleLine(r)};
+  lines();
+  v.onclick=e=>{const b=e.target.closest('button[data-k]');if(!b)return;const pid=b.dataset.p,m=r.sc[pid]||(r.sc[pid]={}),s=m[n]||(m[n]={}),k=b.dataset.k,d=+b.dataset.d;
     if(k==='g')s.g=Math.max(1,(s.g||hc.par-d)+d);else s.p=Math.max(0,(s.p==null?(d>0?1:2):s.p)+d);
-    $('#sg',v).textContent=s.g||'–';$('#sp',v).textContent=s.p!=null?s.p:'–';save();netLine()};
+    $('#sg-'+pid,v).textContent=s.g||'–';$('#sp-'+pid,v).textContent=s.p!=null?s.p:'–';save();lines()};
   $('#save',v).onclick=()=>{if(idx>=r.holes.length-1)go('card');else mv(1)};
   if(!r.geo){$('#src span',v).textContent='No GPS mapping for this course. Scorecard only.';return}
   let d;try{d=await loadHole(n)}catch(e){if(my===token){$('#src span',v).textContent=e.message;$('#src',v).classList.add('err')}return}
@@ -321,6 +432,7 @@ V.hole=async v=>{
   const origin=()=>{if(pos&&distYd(pos,g.center)<900)return {p:pos,live:true};return {p:d.hole.tee,live:false}};
   V.playLive=()=>{if(my!==token)return;const o=origin();
     $('#yf',v).textContent=Math.round(distYd(o.p,g.front));$('#yc',v).textContent=Math.round(distYd(o.p,g.center));$('#yb',v).textContent=Math.round(distYd(o.p,g.back));
+    $('#club',v).innerHTML=`Club idea${target?' to your target':''}: <b>${esc(clubFor(Math.round(distYd(o.p,target||g.center))))}</b>`;
     const s=$('#src',v);s.classList.toggle('live',o.live);$('span',s).textContent=o.live?`Live GPS · ±${Math.round((pos.accuracy||0)*YD)} yd`:(pos?'You are not on this hole. Showing yardage from the tee.':'Waiting for GPS. Showing yardage from the tee.');
     const hz=hazardsFrom(o.p,d);$('#haz',v).innerHTML=hz.length?hz.map(z=>`<div class="haz"><span><i class="dot ${z.kind==='water'?'w':''}"></i>${z.kind==='water'?'Water':'Bunker'} ${z.side}${z.penalty?' ('+esc(z.penalty)+')':''}</span><b>${z.reach} <span class="mute small">to reach</span> · ${z.carry} <span class="mute small">to carry</span></b></div>`).join(''):'<span class="mute">None mapped ahead of you. Not every hazard is mapped, so trust your eyes.</span>';
     if(ctx){ctx.clearRect(0,0,P.W,P.H);ctx.font='700 30px -apple-system,Helvetica,Arial';ctx.textAlign='center';ctx.lineWidth=6;
@@ -335,7 +447,7 @@ V.hole=async v=>{
         const a=Math.round(distYd(o.p,target)),b=Math.round(distYd(target,g.center)),ty=t.y<70?t.y+62:t.y-28,tx=Math.min(P.W-190,Math.max(190,t.x));
         lab(a+' yd · '+b+' left',tx,ty)}}
     // offer the next tee when the golfer walks onto it
-    const nx=r.holes[idx+1];if(pos&&!sim&&nx&&H[nx.number]&&distYd(pos,H[nx.number].hole.tee)<35&&distYd(pos,g.center)>60&&(r.scores[n]||{}).g){r.cur=nx.number;save();toast('On to hole '+nx.number);render()}
+    const nx=r.holes[idx+1];if(pos&&!sim&&nx&&H[nx.number]&&distYd(pos,H[nx.number].hole.tee)<35&&distYd(pos,g.center)>60&&((r.sc.p1||{})[n]||{}).g){r.cur=nx.number;save();toast('On to hole '+nx.number);render()}
   };
   V.playLive();
   const nx=r.holes[idx+1];if(nx)loadHole(nx.number).catch(()=>{});
@@ -363,13 +475,14 @@ V.green=async v=>{
     catch(e){if(my===token)fail(v,e);return}
     if(my!==token)return;
   }
-  const m=G[key],sl=m.slope;
+  const m=G[key],sl=m.slope;let who=r.players.some(p=>p.id===r.reader)?r.reader:'p1';
   v.innerHTML=`<div class="row"><h1 class="grow">Hole ${n} green</h1><button class="sm ghost" id="bk">‹ Hole</button></div>
   <canvas id="g3d"></canvas>
   <div class="legend"></div><div class="row tiny mute"><span class="grow">Low</span><span>${m.relief} of fall across the green</span><span class="grow" style="text-align:right">High</span></div>
   <div class="row" style="margin-top:10px"><button class="grow sm sel" id="mb">Place ball</button><button class="grow sm" id="mp">Place pin</button><button class="grow sm" id="gps">Ball = me</button></div>
   <div class="row" style="margin-top:8px"><span class="tiny mute" style="width:52px">TILT</span><input type="range" id="tilt" min="12" max="90" value="${m.pitch}" style="min-height:30px;padding:0"></div>
   <div class="row"><span class="tiny mute" style="width:52px">RELIEF</span><input type="range" id="ex" min="1" max="12" value="${m.exag}" style="min-height:30px;padding:0"></div>
+  ${r.players.length>1?`<div class="row wrap" style="margin-top:10px"><span class="tiny mute">WHO IS PUTTING</span>${r.players.map((p,i)=>`<button class="chip ${who===p.id?'on':''}" data-w="${p.id}" style="--pc:${PC[i]}">${esc(p.name)}</button>`).join('')}</div>`:''}
   <button class="pri" id="read" style="width:100%;margin-top:10px">Read this putt</button>
   <div id="out"></div>
   ${sl?`<h2>How this green sits</h2><div class="card">
@@ -380,6 +493,7 @@ V.green=async v=>{
     <div class="kv"><span>Size</span><span>${esc(sl.areaSqYards)} sq yd</span></div></div>`:''}
   <p class="attr">Drag to spin the green. Arrows point downhill. The view starts looking from the fairway. ${esc(m.attr)}. Survey surface only: no grain, moisture or today's exact cup.</p>`;
   $('#bk',v).onclick=()=>go('play');
+  v.onclick=e=>{const b=e.target.closest('button[data-w]');if(b){who=r.reader=b.dataset.w;save();v.querySelectorAll('button[data-w]').forEach(x=>x.classList.toggle('on',x===b))}};
   const cv=$('#g3d',v);let mode='ball';
   const setMode=x=>{mode=x;$('#mb',v).classList.toggle('sel',x==='ball');$('#mp',v).classList.toggle('sel',x==='pin')};
   $('#mb',v).onclick=()=>setMode('ball');$('#mp',v).onclick=()=>setMode('pin');
@@ -394,7 +508,7 @@ V.green=async v=>{
   $('#read',v).onclick=async()=>{const out=$('#out',v);if(!m.ball||!m.pin)return toast('Tap the green to place the ball, then the pin.');
     out.innerHTML='<p class="mute"><span class="spin"></span>Reading the putt</p>';
     try{const b=m.toLL(m.ball),p=m.toLL(m.pin);const x=await api('get_putt_read',{courseId:r.courseId,hole:n,ballLatitude:b.latitude,ballLongitude:b.longitude,pinLatitude:p.latitude,pinLongitude:p.longitude,stimp:+S.stimp||10});
-      m.read=x;redraw();const a=x.aim||{},side=(a.side||'').includes('left')?'left':(a.side||'').includes('right')?'right':'';
+      m.read=x;redraw();{const mm=r.sc[who]||(r.sc[who]={}),ss=mm[n]||(mm[n]={});ss.rd=(ss.rd||0)+1;save()}const a=x.aim||{},side=(a.side||'').includes('left')?'left':(a.side||'').includes('right')?'right':'';
       out.innerHTML=`<div class="card"><div class="big">${a.offsetInches?`Aim ${esc(a.offsetInches)} in ${side}`:'Aim straight'}</div>
       <p class="read">${a.offsetCups?`<b>${esc(a.offsetCups)} cups</b> outside the hole. `:''}<b>${esc(x.distanceFt)} ft</b>, ${esc(x.slope||'flat')}${x.elevationChangeFt?` ${Math.abs(x.elevationChangeFt)} ft`:''}${x.breakToward&&a.offsetInches?`, breaks <b>${esc(x.breakToward)}</b>`:''}.</p>
       <div class="kv"><span>Expected putts from here</span><span>${esc(x.expectedPutts)}</span></div>
@@ -402,7 +516,7 @@ V.green=async v=>{
       <div class="kv"><span>Side slope (near the hole)</span><span>${esc(x.sideSlopePercent)}% (${esc(x.sideSlopeNearHolePercent)}%)</span></div>
       <div class="kv"><span>Green speed used</span><span>Stimp ${esc(x.stimp)}</span></div>
       <div class="kv"><span>Confidence</span><span>${esc(a.confidence||'')}</span></div>
-      <p class="tiny mute">${esc(x.limitations||'')}</p></div>`}
+      <p class="small" style="color:var(--pop)">Logged as a green read for ${esc((r.players.find(p=>p.id===who)||{}).name||'you')}. Enter putts on the hole screen to see if it paid off.</p><p class="tiny mute">${esc(x.limitations||'')}</p></div>`}
     catch(e){out.innerHTML=`<p class="err">${esc(e.message)}</p>`}};
   requestAnimationFrame(redraw);
 };
@@ -458,22 +572,55 @@ function draw3d(cv,m){
   if(m.ball){const p=at(m.ball);x.fillStyle='#fff';x.strokeStyle='#222';x.lineWidth=1.5;x.beginPath();x.arc(p[0],p[1]-W/150,W/85,0,7);x.fill();x.stroke()}
 }
 
-/* ---------- CARD ---------- */
+/* ---------- CARD: live scorecard, battle recap, round history ---------- */
+let viewRec=null,openSwing=null;
+function readReport(r,Ts){const f=(a,c)=>(a/c).toFixed(1);
+  return r.players.map((p,i)=>{const t=Ts[i],nm=`<b style="color:${PC[i]}">${esc(p.name)}</b>`;
+    if(!t.puttHoles&&!t.reads)return `${nm} did not track putts.`;
+    if(!t.reads)return `${nm} never opened the green read${t.puttHoles?` and averaged ${f(t.putts,t.puttHoles)} putts a hole`:''}.`;
+    return `${nm} read ${t.reads} putt${t.reads>1?'s':''} on ${t.readH||'no scored'} hole${t.readH===1?'':'s'}${t.readH?`, averaging ${f(t.readP,t.readH)} putts there`:''}${t.noH?` and ${f(t.noP,t.noH)} on holes without a read`:''}.`}).map(s=>`<p class="small">${s}</p>`).join('')}
+function recapHTML(r){
+  const multi=r.players.length>1,Ts=r.players.map(p=>totals(r,p.id)),b=multi?battle(r):null,t=Ts[0],hs=!multi&&r.hcp;
+  let head,table;
+  if(multi){
+    head=`<div class="card row" style="text-align:center;align-items:flex-start">${r.players.map((p,i)=>`<div class="grow" style="min-width:0"><div class="pname" style="--pc:${PC[i]}">${esc(p.name)}</div><div class="big" style="color:${b.leader&&b.leader.i===i?PC[i]:'#fff'}">${Ts[i].gross||'–'}</div><div class="tiny mute">${Ts[i].holes?'THRU '+Ts[i].holes:'NO SCORE'} · ${b.rows[i].w} WON</div></div>`).join('')}</div><div class="mstat">${battleLine(r)}</div>`;
+    const cell=(h,p,best,solo)=>{const s=(r.sc[p.id]||{})[h.number]||{},d=s.g?s.g-h.par:null;return `<td class="${d==null?'':d<0?'u':d===1?'o':d>1?'oo':''}${s.g&&s.g===best&&solo?' win':''}"><b>${s.g||''}</b>${s.p!=null?`<sub>${s.p}</sub>`:''}${s.rd?'<i class="rd">•</i>':''}</td>`};
+    const row=h=>{const gs=r.players.map(p=>((r.sc[p.id]||{})[h.number]||{}).g).filter(Boolean),best=gs.length?Math.min(...gs):null,solo=gs.length===r.players.length&&gs.filter(x=>x===best).length===1;
+      return `<tr data-h="${h.number}"><td><b>${h.number}</b></td><td>${h.par}</td>${r.players.map(p=>cell(h,p,best,solo)).join('')}</tr>`};
+    table=`<table><tr><th>Hole</th><th>Par</th>${r.players.map((p,i)=>`<th style="color:${PC[i]}">${esc(p.name.slice(0,8))}</th>`).join('')}</tr>${r.holes.map(row).join('')}
+      <tr class="tot"><td>Tot</td><td>${r.holes.reduce((a,h)=>a+h.par,0)}</td>${Ts.map(x=>`<td>${x.gross||''}${x.puttHoles?`<sub>${x.putts}</sub>`:''}</td>`).join('')}</tr></table>
+      <p class="tiny mute">Big number is strokes, small number is putts. A pink dot means that player used the green read on that hole. Shaded cells won the hole.</p>`;
+  }else{
+    head=`<div class="card row" style="text-align:center"><div class="grow"><div class="big">${t.gross||'–'}</div><div class="tiny mute">STROKES${t.holes?' ('+(t.gross-t.par>0?'+':'')+(t.gross-t.par)+')':''}</div></div>${hs?`<div class="grow"><div class="big">${t.holes?t.net:'–'}</div><div class="tiny mute">NET</div></div><div class="grow"><div class="big">${t.holes?t.pts:'–'}</div><div class="tiny mute">STABLEFORD</div></div>`:''}<div class="grow"><div class="big">${t.puttHoles?t.putts:'–'}</div><div class="tiny mute">PUTTS</div></div></div>`;
+    const m=r.sc.p1||{};
+    const row=h=>{const s=m[h.number]||{},sr=h.strokesReceived||0,d=s.g?s.g-h.par:null;return `<tr data-h="${h.number}"><td><b>${h.number}</b></td><td>${h.par}</td><td>${h.yards||''}</td><td class="${d==null?'':d<0?'u':d===1?'o':d>1?'oo':''}"><b>${s.g||''}</b>${s.rd?'<i class="rd">•</i>':''}</td><td>${s.p!=null?s.p:''}</td>${hs?`<td>${s.g?s.g-sr:''}${sr>0?'<sup>'+'•'.repeat(sr)+'</sup>':''}</td><td>${s.g?Math.max(0,2+h.par+sr-s.g):''}</td>`:''}</tr>`};
+    const sub=(lab,hl)=>{let p=0,y=0,g=0,pu=0,nn=0,pt=0;for(const h of hl){p+=h.par;y+=h.yards||0;const s=m[h.number];if(s&&s.g){g+=s.g;pu+=s.p||0;nn+=s.g-(h.strokesReceived||0);pt+=Math.max(0,2+h.par+(h.strokesReceived||0)-s.g)}}return `<tr class="tot"><td>${lab}</td><td>${p}</td><td>${y||''}</td><td>${g||''}</td><td>${pu||''}</td>${hs?`<td>${nn||''}</td><td>${g?pt:''}</td>`:''}</tr>`};
+    const f=r.holes.slice(0,9),bk=r.holes.slice(9);
+    table=`<table><tr><th>Hole</th><th>Par</th><th>Yds</th><th>Score</th><th>Putts</th>${hs?'<th>Net</th><th>Pts</th>':''}</tr>${f.map(row).join('')}${sub('Out',f)}${bk.length?bk.map(row).join('')+sub('In',bk)+sub('Tot',r.holes):''}</table>
+      <p class="tiny mute">A pink dot means you used the green read on that hole.${hs?' Dots in the Net column are strokes you get.':''}</p>`;
+  }
+  const rows=statRows(r,b,Ts);
+  const tape=r.players.length===2?rows.map(x=>`<div class="tp"><b style="color:${x.win===0?PC[0]:'inherit'}">${esc(x.txt[0])}</b><span>${esc(x.label)}</span><b style="color:${x.win===1?PC[1]:'inherit'}">${esc(x.txt[1])}</b></div>`).join('')
+    :multi?`<table><tr><th></th>${r.players.map((p,i)=>`<th style="color:${PC[i]}">${esc(p.name.slice(0,8))}</th>`).join('')}</tr>${rows.map(x=>`<tr><td style="text-align:left" class="small mute">${esc(x.label)}</td>${x.txt.map((s,i)=>`<td style="${x.win===i?'color:'+PC[i]+';font-weight:800':''}">${esc(s)}</td>`).join('')}</tr>`).join('')}</table>`
+    :rows.map(x=>`<div class="kv"><span>${esc(x.label)}</span><span>${esc(x.txt[0])}</span></div>`).join('');
+  const clips=S.swings.filter(s=>s.round===r.started);
+  return `${head}${table}<h2>${multi?'Tale of the tape':'Your numbers'}</h2><div class="card">${tape}</div>
+    <h2>Green reading report</h2><div class="card">${readReport(r,Ts)}</div>
+    ${clips.length?`<h2>Clips from this round</h2><div class="list">${clips.map(s=>`<button data-clip="${esc(s.jobId)}"><b>${esc(s.who||'')} · ${s.kind==='tracer'?'Shot tracer':'Swing'}${s.hole?' · hole '+s.hole:''}</b><span class="mute small">${esc(s.club||'')}${s.score!=null?' · score '+esc(s.score):''}</span></button>`).join('')}</div>`:''}`}
 V.card=v=>{
-  const r=S.round;if(!r){v.innerHTML=`<h1>Scorecard</h1><div class="card"><p>No round in progress.</p></div>${S.history.length?'<h2>Recent rounds</h2>'+S.history.map(x=>`<div class="card"><b>${esc(x.name)}</b><div class="mute small">${esc(x.date)}${x.tee?' · '+esc(x.tee):''} · ${x.gross} gross · ${x.net} net${x.pts!=null?' · '+x.pts+' pts':''}${x.holes<x.total?' · thru '+x.holes:''}</div></div>`).join(''):''}`;return}
-  const t=totals(r),hs=r.hcp;
-  const row=h=>{const s=r.scores[h.number]||{},sr=h.strokesReceived||0,d=s.g?s.g-h.par:null;return `<tr data-h="${h.number}"><td><b>${h.number}</b></td><td>${h.par}</td><td>${h.yards||''}</td><td>${h.strokeIndex||''}${sr?'<sup>'+(sr>0?'•'.repeat(sr):'+')+'</sup>':''}</td><td class="${d==null?'':d<0?'u':d===1?'o':d>1?'oo':''}"><b>${s.g||''}</b></td><td>${s.p!=null?s.p:''}</td><td>${s.g?s.g-sr:''}</td>${hs?`<td>${s.g?Math.max(0,2+h.par+sr-s.g):''}</td>`:''}</tr>`};
-  const sub=(lab,hl)=>{let p=0,y=0,g=0,pu=0,nn=0,pt=0;for(const h of hl){p+=h.par;y+=h.yards||0;const s=r.scores[h.number];if(s&&s.g){g+=s.g;pu+=s.p||0;nn+=s.g-(h.strokesReceived||0);pt+=Math.max(0,2+h.par+(h.strokesReceived||0)-s.g)}}return `<tr class="tot"><td>${lab}</td><td>${p}</td><td>${y||''}</td><td></td><td>${g||''}</td><td>${pu||''}</td><td>${nn||''}</td>${hs?`<td>${g?pt:''}</td>`:''}</tr>`};
-  const f=r.holes.slice(0,9),b=r.holes.slice(9);
-  v.innerHTML=`<h1>Scorecard</h1><p class="mute">${esc(r.name)}${r.tee?' · '+esc(r.tee)+' tees':''}${hs?' · playing handicap '+esc(hs.playingHandicapDisplay||hs.playingHandicap):''}</p>
-  <div class="card row" style="text-align:center"><div class="grow"><div class="big">${t.gross||'–'}</div><div class="tiny mute">GROSS${t.holes?' ('+(t.gross-t.par>0?'+':'')+(t.gross-t.par)+')':''}</div></div><div class="grow"><div class="big">${t.holes?t.net:'–'}</div><div class="tiny mute">NET</div></div>${hs?`<div class="grow"><div class="big">${t.holes?t.pts:'–'}</div><div class="tiny mute">STABLEFORD</div></div>`:''}<div class="grow"><div class="big">${t.putts||'–'}</div><div class="tiny mute">PUTTS</div></div></div>
-  <table><tr><th>Hole</th><th>Par</th><th>Yds</th><th>SI</th><th>Score</th><th>Putts</th><th>Net</th>${hs?'<th>Pts</th>':''}</tr>${f.map(row).join('')}${sub('Out',f)}${b.length?b.map(row).join('')+sub('In',b)+sub('Tot',r.holes):''}</table>
-  <p class="tiny mute">Tap a hole to go to it. Dots mark holes where you get a stroke.${S.hcp===''?' Add a Handicap Index in More → Settings for net scores and Stableford points.':''}</p>
-  <div class="row"><button class="grow" id="share">Share round</button><button class="grow pri" id="fin">Finish round</button></div>`;
-  v.onclick=e=>{const tr=e.target.closest('tr[data-h]');if(tr){r.cur=+tr.dataset.h;save();go('play')}};
-  $('#fin',v).onclick=async()=>{if(await ask('<b>Finish and save this round?</b>','Finish'))endRound()};
-  $('#share',v).onclick=()=>{const txt=`${r.name}${r.tee?' ('+r.tee+')':''}: ${t.gross} gross${t.holes<r.holes.length?' thru '+t.holes:''}, ${t.net} net${hs?', '+t.pts+' pts':''}, ${t.putts} putts.`;
-    if(navigator.share)navigator.share({text:txt}).catch(()=>{});else navigator.clipboard.writeText(txt).then(()=>toast('Copied'),()=>toast(txt,6000))};
+  const r=S.round,clip=e=>{const c=e.target.closest('button[data-clip]');if(c){openSwing=c.dataset.clip;go('swing');return true}};
+  if(!r&&viewRec){const x=viewRec;v.innerHTML=`<button class="sm ghost" id="back">‹ Rounds</button><h1>${esc(x.name)}</h1><p class="mute">${esc(x.date)}${x.tee?' · '+esc(x.tee)+' tees':''}</p>${recapHTML(x.r)}<button class="pri" id="share" style="width:100%;margin-top:10px">Share ${x.r.players.length>1?'battle':'round'} card</button>`;
+    $('#back',v).onclick=()=>{viewRec=null;render()};$('#share',v).onclick=()=>doShare(x.r);v.onclick=clip;return}
+  if(!r){v.innerHTML=`<h1>Rounds</h1>${S.history.length?`<p class="mute">Tap a round to replay the numbers.</p><div class="list">${S.history.map((x,i)=>`<button data-hi="${i}" ${x.r?'':'disabled'}><b>${esc(x.name)}</b><span class="mute small">${esc(x.date)} · ${x.vs?esc(x.vs.map(y=>y.n+' '+y.g).join(' vs '))+(x.win?' · '+esc(x.win)+' won':' · tied'):`${x.gross} strokes${x.holes<x.total?' thru '+x.holes:''}${x.pts!=null?' · '+x.pts+' pts':''}`}</span></button>`).join('')}</div>`:'<div class="card"><p>No rounds yet. Start one on the Play tab.</p></div>'}`;
+    v.onclick=e=>{const b=e.target.closest('button[data-hi]');if(b){viewRec=S.history[+b.dataset.hi];render()}};return}
+  const multi=r.players.length>1,hs=r.hcp;
+  v.innerHTML=`<h1>${multi?'Battle':'Scorecard'}</h1><p class="mute">${esc(r.name)}${r.tee?' · '+esc(r.tee)+' tees':''}${hs&&!multi?' · playing handicap '+esc(hs.playingHandicapDisplay||hs.playingHandicap):''}</p>
+  ${recapHTML(r)}
+  <p class="tiny mute">Tap a hole to go to it.${multi?' Battles are scored on straight strokes, no handicaps. Tied on strokes? Fewer putts wins.':S.hcp===''?' Add a Handicap Index in More for net scores and Stableford points.':''}</p>
+  <div class="row"><button class="grow" id="share">Share card</button><button class="grow pri" id="fin">Finish</button></div>`;
+  v.onclick=e=>{if(clip(e))return;const tr=e.target.closest('tr[data-h]');if(tr){r.cur=+tr.dataset.h;save();go('play')}};
+  $('#fin',v).onclick=async()=>{if(await ask(`<b>Finish and save this ${multi?'battle':'round'}?</b>`,'Finish'))endRound()};
+  $('#share',v).onclick=()=>doShare(r);
 };
 
 /* ---------- SWING ---------- */
@@ -490,35 +637,69 @@ function gen(o,depth=0){
     else out+=`<div class="kv"><span>${esc(nice(k))}</span><span>${esc(val)}</span></div>`}
   return out;
 }
+const scoreOf=s=>{const x=s&&(s.swingScore??s.score??(s.result&&s.result.score));return x!=null&&typeof x!=='object'?x:null};
+function findPath(o,d=0){if(!o||typeof o!=='object'||d>6)return null;
+  if(Array.isArray(o)&&o.length>=3){const pts=o.map(p=>Array.isArray(p)&&p.length>=2&&typeof p[0]==='number'&&typeof p[1]==='number'?{x:p[0],y:p[1]}:p&&typeof p==='object'&&typeof p.x==='number'&&typeof p.y==='number'?{x:p.x,y:p.y}:null);if(pts.every(Boolean))return pts}
+  let best=null;for(const val of Object.values(o)){const p=findPath(val,d+1);if(p&&(!best||p.length>best.length))best=p}return best}
+function nums(o,pre='',out={},d=0){if(!o||typeof o!=='object'||Array.isArray(o)||d>2)return out;for(const [k,val] of Object.entries(o)){if(HIDE.test(k))continue;if(typeof val==='number')out[pre+k]=val;else nums(val,pre+k+' ',out,d+1)}return out}
 V.swing=v=>{
-  v.innerHTML=`<h1>Swing coach</h1><p class="mute">Film one swing, get a 3D analysis, a score, your biggest faults and drills. About 6 cents a swing.</p>
+  const r=S.round,people=r?r.players.map(p=>p.name):[myName(),...S.crew],nice=k=>k.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/_/g,' ');
+  const label=s=>`${esc(s.who||myName())} · ${s.kind==='tracer'?'Shot tracer':'Swing'}${s.club?' · '+esc(s.club):''}`;
+  v.innerHTML=`<h1>Swing lab</h1><p class="mute">Film a swing for a score, your biggest fix and drills. Film a shot for a ball tracer. Then go head to head.</p>
   <div class="card">
-    <label>Mode</label><div class="row"><button class="grow sm sel" id="mA">Swing analysis</button><button class="grow sm" id="mT">Ball tracer</button></div>
+    <label style="margin-top:0">Mode</label><div class="row"><button class="grow sm sel" id="mA">Swing analysis</button><button class="grow sm" id="mT">Shot tracer</button></div>
+    <label>Whose is it?</label><select id="who">${people.map(n=>`<option>${esc(n)}</option>`).join('')}</select>
     <div id="opts"><div class="row"><div class="grow"><label>Camera</label><select id="view2"><option value="down_the_line">Down the line</option><option value="face_on">Face on</option></select></div><div class="grow"><label>Hand</label><select id="hand"><option value="right">Right</option><option value="left">Left</option></select></div></div>
     <label>Club</label><select id="club">${['driver','3w','5w','hybrid','4i','5i','6i','7i','8i','9i','pw','gw','sw','lw'].map(c=>`<option ${c==='7i'?'selected':''}>${c}</option>`).join('')}</select></div>
     <label>Video (one swing, 3 to 10 seconds, whole body in frame)</label><input type="file" id="file" accept="video/mp4,video/quicktime,video/webm">
-    <label class="row" style="text-transform:none;font-size:13px;letter-spacing:0;gap:10px;align-items:flex-start"><input type="checkbox" id="ok" style="width:22px;min-height:22px;flex:none;margin-top:2px"><span>I agree that GolfKit (Grassy) keeps this video and its results and may use them to improve its models. I can delete it afterward.</span></label>
+    <label class="row" style="text-transform:none;font-size:13px;letter-spacing:0;gap:10px;align-items:flex-start"><input type="checkbox" id="ok" style="width:22px;min-height:22px;flex:none;margin-top:2px"><span>The person in this video agrees that GolfKit (Grassy) keeps it and its results and may use them to improve its models. If they are under 18, a parent has said OK. It can be deleted afterward.</span></label>
     <button class="pri" id="go2" style="width:100%;margin-top:10px">Analyze</button><div id="st" class="small mute" style="margin-top:8px"></div></div>
   <div id="res2"></div>
-  ${S.swings.length?`<h2>Past swings</h2><div class="list">${S.swings.map((s,i)=>`<button data-j="${i}"><b>${esc(s.kind==='tracer'?'Ball tracer':'Swing')} · ${esc(s.club||'')}</b><span class="mute small">${esc(s.date)}${s.score!=null?' · score '+esc(s.score):''}</span></button>`).join('')}</div>`:''}
-  <p class="tiny mute">Tips: prop the phone still, hip height, 10 to 15 feet away. Down the line means behind you looking at the target. Putting strokes are not analyzed.</p>`;
-  let mode='swing';const st=$('#st',v),res=$('#res2',v);
+  ${S.swings.length?`<div class="row"><h2 class="grow">Clips</h2>${S.swings.length>1?'<button class="sm" id="cmp">Compare two</button>':''}</div><p class="small mute" id="cmpmsg" hidden>Pick two clips of the same kind.</p><div class="list">${S.swings.map((s,i)=>`<button data-j="${i}"><b>${label(s)}</b><span class="mute small">${esc(s.date)}${s.hole?' · hole '+s.hole:''}${s.course?' · '+esc(s.course):''}${s.score!=null?' · score '+esc(s.score):''}</span></button>`).join('')}</div>`:''}
+  <p class="tiny mute">Tips: prop the phone still, hip height, 10 to 15 feet away. Down the line means behind you looking at the target. For a battle, film both players from the same spot. Putting strokes are not analyzed.</p>`;
+  let mode='swing',cmp=false,first=null;const st=$('#st',v),res=$('#res2',v);
   const setM=m=>{mode=m;$('#mA',v).classList.toggle('sel',m==='swing');$('#mT',v).classList.toggle('sel',m==='tracer');$('#opts',v).hidden=m==='tracer'};
   $('#mA',v).onclick=()=>setM('swing');$('#mT',v).onclick=()=>setM('tracer');
-  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+  const sleep=ms=>new Promise(r=>setTimeout(r,ms)),up=()=>res.scrollIntoView({behavior:'smooth',block:'start'});
   async function show(job){
-    res.innerHTML='<p class="mute"><span class="spin"></span>Loading results</p>';
-    if(job.kind==='tracer'){try{const t=await api('get_shot_tracer',{jobId:job.jobId});res.innerHTML=`<div class="card gen"><h2 style="margin-top:0">Ball flight</h2>${gen(t)}</div>`}catch(e){res.innerHTML=`<p class="err">${esc(e.message)}</p>`}return}
+    res.innerHTML='<p class="mute"><span class="spin"></span>Loading results</p>';up();
+    const del=`<button class="ghost sm" id="del" style="margin-top:12px">Delete this clip from GolfKit</button>`;
+    const bindDel=()=>{$('#del',res).onclick=async()=>{if(!await ask('<b>Delete this video and its results?</b>','Delete'))return;try{await api('delete_swing_analysis',{jobId:job.jobId});S.swings=S.swings.filter(x=>x.jobId!==job.jobId);save();render();toast('Deleted')}catch(e){toast(e.message)}}};
+    if(job.kind==='tracer'){try{const t=await api('get_shot_tracer',{jobId:job.jobId});res.innerHTML=`<div class="card gen"><h2 style="margin-top:0">${label(job)}</h2>${gen(t)}${del}</div>`;bindDel()}catch(e){res.innerHTML=`<p class="err">${esc(e.message)}</p>`}return}
     const [sc,fi,co,fr]=await Promise.allSettled(['get_swing_score','get_swing_findings','get_swing_coaching','get_swing_frames'].map(t=>api(t,{jobId:job.jobId})));
     const val=x=>x.status==='fulfilled'?x.value:null,s=val(sc);
     if(!s&&!val(fi)){res.innerHTML=`<p class="err">${esc((sc.reason||{}).message||'Results are not ready.')}</p>`;return}
-    const score=s&&(s.swingScore??s.score??(s.result&&s.result.score));if(score!=null&&typeof score!=='object'){job.score=score;save()}
-    res.innerHTML=`<div class="card gen">${score!=null&&typeof score!=='object'?`<div class="big">${esc(score)}${s.grade?' · '+esc(s.grade):''}</div><div class="tiny mute">SWING SCORE</div>`:''}
-      ${val(co)?'<h2>Coaching</h2>'+gen(val(co)):''}${val(fi)?'<h2>Findings</h2>'+gen(val(fi)):''}${s?'<h2>Score breakdown</h2>'+gen(s):''}${val(fr)?'<h2>Key frames</h2>'+gen(val(fr)):''}
-      <button class="ghost sm" id="del" style="margin-top:12px">Delete this swing from GolfKit</button></div>`;
-    $('#del',res).onclick=async()=>{if(!await ask('<b>Delete this video and its results?</b>','Delete'))return;try{await api('delete_swing_analysis',{jobId:job.jobId});S.swings=S.swings.filter(x=>x.jobId!==job.jobId);save();render();toast('Deleted')}catch(e){toast(e.message)}};
+    const score=scoreOf(s);if(score!=null){job.score=score;save()}
+    res.innerHTML=`<div class="card gen"><div class="pname" style="--pc:var(--acc)">${label(job)}</div>${score!=null?`<div class="big">${esc(score)}${s.grade?' · '+esc(s.grade):''}</div><div class="tiny mute">SWING SCORE</div>`:''}
+      ${val(co)?'<h2>Coaching</h2>'+gen(val(co)):''}${val(fi)?'<h2>Findings</h2>'+gen(val(fi)):''}${s?'<h2>Score breakdown</h2>'+gen(s):''}${val(fr)?'<h2>Key frames</h2>'+gen(val(fr)):''}${del}</div>`;bindDel();
   }
-  v.onclick=e=>{const b=e.target.closest('button[data-j]');if(b)show(S.swings[+b.dataset.j])};
+  async function compare(a,b){
+    if(a.kind!==b.kind)return toast('Pick two swings or two tracers, not one of each.');
+    res.innerHTML='<p class="mute"><span class="spin"></span>Loading both clips</p>';up();const J=[a,b];
+    const headRow=(vals,win,cap)=>`<div class="row" style="text-align:center;align-items:flex-start">${J.map((j,i)=>`<div class="grow" style="min-width:0"><div class="pname" style="--pc:${PC[i]}">${esc(j.who||'Player '+(i+1))}</div><div class="big" style="color:${win===i?PC[i]:'#fff'}">${esc(vals[i]??'–')}</div><div class="tiny mute">${esc(cap(j))}${win===i?' · WINNER':''}</div></div>`).join('')}</div>`;
+    const table=(A,B)=>{const ks=Object.keys(A).filter(k=>k in B).slice(0,14);return ks.length?ks.map(k=>`<div class="tp"><b>${esc(A[k])}</b><span>${esc(nice(k))}</span><b>${esc(B[k])}</b></div>`).join(''):''};
+    if(a.kind==='tracer'){
+      const T=await Promise.allSettled(J.map(j=>api('get_shot_tracer',{jobId:j.jobId})));if(T.some(x=>x.status!=='fulfilled')){res.innerHTML=`<p class="err">${esc((T.find(x=>x.status!=='fulfilled').reason||{}).message||'Could not load a tracer.')}</p>`;return}
+      const D=T.map(x=>x.value),P=D.map(d=>findPath(d)),both=P[0]&&P[1];
+      res.innerHTML=`<div class="card"><h2 style="margin-top:0">Shot vs shot</h2>${headRow(['',''],null,j=>(j.hole?'Hole '+j.hole+' · ':'')+j.date)}
+        ${both?'<canvas id="ov" width="640" height="420" style="width:100%;border-radius:12px;background:#060b08;margin-top:10px"></canvas><p class="tiny mute">Both ball flights drawn from the same starting point. This only lines up if both clips were filmed from the same spot.</p>':'<p class="small mute">GolfKit did not return a drawable flight path for one of these, so the numbers are side by side instead.</p>'}
+        ${table(nums(D[0]),nums(D[1]))}</div>${both?'':`<div class="row" style="align-items:flex-start">${D.map(d=>`<div class="grow gen" style="min-width:0">${gen(d)}</div>`).join('')}</div>`}`;
+      if(both){const c=$('#ov',res),x=c.getContext('2d'),N=P.map(p=>p.map(q=>({x:q.x-p[0].x,y:q.y-p[0].y}))),all=N.flat(),minX=Math.min(...all.map(q=>q.x)),maxX=Math.max(...all.map(q=>q.x)),minY=Math.min(...all.map(q=>q.y)),maxY=Math.max(...all.map(q=>q.y)),k=Math.min(580/((maxX-minX)||1),360/((maxY-minY)||1));
+        N.forEach((p,i)=>{x.strokeStyle=PC[i];x.lineWidth=5;x.lineJoin='round';x.shadowColor=PC[i];x.shadowBlur=12;x.beginPath();p.forEach((q,n)=>{const X=30+(q.x-minX)*k,Y=30+(q.y-minY)*k;n?x.lineTo(X,Y):x.moveTo(X,Y)});x.stroke();const e=p[p.length-1];x.fillStyle=PC[i];x.beginPath();x.arc(30+(e.x-minX)*k,30+(e.y-minY)*k,8,0,7);x.fill()})}
+      return}
+    const R=await Promise.all(J.map(j=>Promise.allSettled(['get_swing_score','get_swing_frames'].map(t=>api(t,{jobId:j.jobId})))));
+    const sc=R.map(x=>x[0].status==='fulfilled'?x[0].value:null),fr=R.map(x=>x[1].status==='fulfilled'?x[1].value:null),vals=sc.map(scoreOf);
+    vals.forEach((s,i)=>{if(s!=null)J[i].score=s});save();
+    const win=typeof vals[0]==='number'&&typeof vals[1]==='number'&&vals[0]!==vals[1]?(vals[0]>vals[1]?0:1):null;
+    res.innerHTML=`<div class="card"><h2 style="margin-top:0">Swing vs swing</h2>${headRow(vals,win,j=>j.club||'')}
+      <p class="small mute" style="text-align:center;margin-top:10px">${win!=null?`${esc(J[win].who||'Player '+(win+1))} takes it by ${Math.abs(vals[0]-vals[1])}.`:vals[0]!=null&&vals[1]!=null?'Dead even.':'One of these has no score yet.'}</p>
+      ${sc[0]&&sc[1]?table(nums(sc[0]),nums(sc[1])):''}</div>
+      <h2>Key frames</h2><div class="row" style="align-items:flex-start">${fr.map(f=>`<div class="grow gen" style="min-width:0">${f?gen(f):'<p class="mute small">No frames.</p>'}</div>`).join('')}</div>`;
+  }
+  const cb=$('#cmp',v);if(cb)cb.onclick=()=>{cmp=!cmp;first=null;cb.classList.toggle('sel',cmp);$('#cmpmsg',v).hidden=!cmp;v.querySelectorAll('button[data-j]').forEach(x=>x.classList.remove('sel'))};
+  v.onclick=e=>{const b=e.target.closest('button[data-j]');if(!b)return;const s=S.swings[+b.dataset.j];
+    if(!cmp)return show(s);if(!first){first=s;b.classList.add('sel');return}if(first===s)return;b.classList.add('sel');compare(first,s);first=null;setTimeout(()=>v.querySelectorAll('button[data-j]').forEach(x=>x.classList.remove('sel')),600)};
+  if(openSwing){const s=S.swings.find(x=>x.jobId===openSwing);openSwing=null;if(s)show(s)}
   $('#go2',v).onclick=async()=>{
     const f=$('#file',v).files[0];if(!f)return toast('Choose a video first.');if(!$('#ok',v).checked)return toast('Tick the consent box first.');
     const ct=['video/mp4','video/quicktime','video/webm'].includes(f.type)?f.type:'video/mp4',btn=$('#go2',v);btn.disabled=true;let jobId=null;
@@ -527,15 +708,16 @@ V.swing=v=>{
       const a=mode==='tracer'?{contentType:ct,sizeBytes:f.size}:{contentType:ct,sizeBytes:f.size,view:$('#view2',v).value,handedness:$('#hand',v).value,club:$('#club',v).value};
       const j=await api(mode==='tracer'?'start_shot_tracer':'start_swing_analysis',a);jobId=j.jobId;
       st.innerHTML='<span class="spin"></span>Uploading video';
-      let up;
-      if(CFG.mode==='server')up=await fetch('api/upload',{method:'PUT',headers:{'X-Access-Code':S.code,'X-Upload-Url':j.upload.url,'X-Upload-Headers':JSON.stringify(j.upload.headers||{}),'Content-Type':ct},body:f});
-      else try{up=await fetch(j.upload.url,{method:j.upload.method||'PUT',headers:j.upload.headers||{},body:f})}catch(e){throw new Error('Video upload is blocked from a browser-only install. Swing analysis needs the hosted version of this app (server.js). See the guide.')}
-      if(!up.ok)throw new Error('Upload failed ('+up.status+').');
-      const job={jobId,kind:mode,club:mode==='tracer'?'':a.club,date:new Date().toLocaleString()};S.swings.unshift(job);S.swings=S.swings.slice(0,25);save();
+      let upl;
+      if(CFG.mode==='server')upl=await fetch('api/upload',{method:'PUT',headers:{'X-Access-Code':S.code,'X-Upload-Url':j.upload.url,'X-Upload-Headers':JSON.stringify(j.upload.headers||{}),'Content-Type':ct},body:f});
+      else try{upl=await fetch(j.upload.url,{method:j.upload.method||'PUT',headers:j.upload.headers||{},body:f})}catch(e){throw new Error('Video upload is blocked from a browser-only install. Swing analysis needs the hosted version of this app (server.js). See the guide.')}
+      if(!upl.ok)throw new Error('Upload failed ('+upl.status+').');
+      const who=$('#who',v).value,job={jobId,kind:mode,club:mode==='tracer'?'':a.club,date:new Date().toLocaleString(),who,hole:r?r.cur:null,course:r?r.name:'',round:r?r.started:null};S.swings.unshift(job);S.swings=S.swings.slice(0,40);save();
       if(mode==='tracer'){for(let i=0;i<40;i++){st.innerHTML='<span class="spin"></span>Tracing the ball';try{const t=await api('get_shot_tracer',{jobId});if(!t.status||/ready|done|complete|traced/i.test(t.status))break;if(/fail|untracked|error/i.test(t.status))break}catch(e){if(e.status!==409)throw e}await sleep(4000)}}
       else for(let i=0;i<60;i++){const s=await api('get_swing_status',{jobId});const stt=String(s.status||'');st.innerHTML='<span class="spin"></span>Analyzing: '+esc(stt.replace(/_/g,' '));
         if(/^(ready|complete|completed|done|succeeded)$/i.test(stt))break;if(/fail|reject|error|cancel|unanalyz|no_swing/i.test(stt))throw new Error(s.message||s.reason||('Analysis ended: '+stt));await sleep(3000)}
-      st.textContent='';await show(job);
+      st.textContent='';if(who===myName()){S.xp=(S.xp||0)+25;if(!S.badges.swing_lab){S.badges.swing_lab=Date.now();toast('Badge unlocked: Lab Rat. +25 XP')}save()}
+      await show(job);
     }catch(e){st.innerHTML=`<span class="err">${esc(e.message)}</span>`;if(jobId&&!S.swings.some(x=>x.jobId===jobId))api('delete_swing_analysis',{jobId}).catch(()=>{})}
     btn.disabled=false;
   };
@@ -544,7 +726,13 @@ V.swing=v=>{
 /* ---------- MORE ---------- */
 V.more=v=>{
   const direct=CFG.mode==='direct',by=Object.entries(S.spend.by).sort((a,b)=>b[1]-a[1]);
+  const L=level();
   v.innerHTML=`<h1>More</h1>
+  <h2>Player card</h2><div class="card"><label style="margin-top:0">Name or gamer tag</label><input id="nm" maxlength="14" placeholder="What your crew calls you" value="${esc(S.name)}">
+    <div class="row" style="margin-top:12px"><b class="grow">LV ${L.i+1} · ${esc(L.name)}</b><span class="small mute">${S.xp||0} XP</span></div><div class="xp"><i style="width:${L.into/4}%"></i></div>
+    <p class="tiny mute">${400-L.into} XP to the next level. You earn it for holes played, pars, birdies, one-putts, green reads, swing analysis and battle wins.</p>
+    <div class="badges">${Object.entries(BADGES).map(([k,b])=>`<div class="badge ${S.badges[k]?'got':''}"><b>${esc(b[0])}</b>${esc(b[1])}</div>`).join('')}</div>
+    ${S.crew.length?`<label>Crew (tap to remove)</label><div class="row wrap">${S.crew.map((n,i)=>`<button class="chip" data-crew="${i}">${esc(n)} ✕</button>`).join('')}</div>`:''}</div>
   <h2>Your game</h2><div class="card">
     <div class="row"><div class="grow"><label>Handicap Index</label><input id="hcp" inputmode="decimal" placeholder="e.g. 14.2" value="${esc(S.hcp)}"></div><div class="grow"><label>Driver carry (yd)</label><input id="drv" inputmode="numeric" placeholder="e.g. 240" value="${esc(S.driver)}"></div></div>
     <div class="row"><div class="grow"><label>Tees</label><select id="gen"><option value="M" ${S.gender==='M'?'selected':''}>Men's</option><option value="F" ${S.gender==='F'?'selected':''}>Women's</option></select></div><div class="grow"><label>Green speed (Stimp)</label><input id="stimp" inputmode="decimal" value="${esc(S.stimp)}"></div></div>
@@ -561,6 +749,8 @@ V.more=v=>{
   <h2>App</h2><div class="card"><button class="sm" id="clr">Clear cached course data</button> <button class="sm" id="rst">Reset app</button>
     <p class="tiny mute" style="margin-top:10px">Golf data by GolfKit (Grassy). Hole geometry © OpenStreetMap contributors (ODbL). Maps © Mapbox © OpenStreetMap. Elevation: U.S. Geological Survey 3D Elevation Program and other national lidar surveys. Wind: Open-Meteo.com. Course data is cached on this phone for at most 24 hours. GPS yardages are estimates; not for tournament use where devices are restricted.</p></div>`;
   const bind=(id,k)=>$(id,v).onchange=e=>{S[k]=e.target.value.trim();save()};
+  $('#nm',v).onchange=e=>{S.name=e.target.value.trim();if(S.round)S.round.players[0].name=myName();save()};
+  v.onclick=e=>{const b=e.target.closest('button[data-crew]');if(b){S.crew.splice(+b.dataset.crew,1);save();render()}};
   bind('#hcp','hcp');bind('#drv','driver');bind('#gen','gender');bind('#stimp','stimp');
   if(direct){$('#key',v).onchange=e=>{S.key=e.target.value.trim();save();toast(S.key?'Key saved on this phone':'Key removed')};
     const base=location.origin+location.pathname;const copy=t=>navigator.clipboard.writeText(t).then(()=>toast('Link copied'),()=>toast(t,8000));
@@ -568,14 +758,15 @@ V.more=v=>{
     $('#sh2',v).onclick=async()=>{if(!S.key)return toast('No key saved.');if(await ask('<b>Share a link that contains your key?</b><p class="small mute">Anyone who gets this link can spend your GolfKit balance until you delete the key. Only send it to people you trust, and keep the balance small.</p>','Copy link'))copy(base+'#k='+S.key)}}
   $('#refresh',v).onclick=async()=>{try{await api('get_balance');$('#bal',v).textContent=money(S.balance)}catch(e){toast(e.message)}};
   $('#clr',v).onclick=async()=>{await cclear();for(const k in H)delete H[k];for(const k in G)delete G[k];toast('Cache cleared')};
-  $('#rst',v).onclick=async()=>{if(await ask('<b>Reset the app?</b><p class="small mute">Removes your key, settings, rounds and cache from this phone.</p>','Reset')){localStorage.removeItem('ph.state');await cclear();location.reload()}};
+  $('#rst',v).onclick=async()=>{if(await ask('<b>Reset the app?</b><p class="small mute">Removes your key, settings, rounds, XP, badges and cache from this phone.</p>','Reset')){localStorage.removeItem('ph.state');await cclear();location.reload()}};
 };
 
 /* ---------- boot ---------- */
 (async()=>{
   const hk=location.hash.match(/^#k=(gk_[A-Za-z0-9_]+)$/);if(hk){S.key=hk[1];save();history.replaceState(null,'',location.pathname+location.search)}
   try{const r=await fetch('api/config',{cache:'no-store'});if(r.ok&&/json/.test(r.headers.get('content-type')||'')){const c=await r.json();if(c&&c.pinhigh){CFG={mode:'server',codeRequired:!!c.codeRequired}}}}catch(e){}
-  if(S.round&&Date.now()-S.round.started>DAY)endRound();
+  if(!S.badges||typeof S.badges!=='object')S.badges={};if(!Array.isArray(S.crew))S.crew=[];
+  if(S.round)mig(S.round);if(S.round&&Date.now()-S.round.started>DAY)endRound();
   cprune();nav();if(S.round)startGPS();render();
   if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
