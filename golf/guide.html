@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pin High: Owner's Guide</title>
+<style>
+:root{--ink:#14201a;--mute:#5d6f64;--line:#d9e2dc;--bg:#f6f8f5;--card:#fff;--green:#1f6b3a;--lime:#5f8f12;--warn:#9a5b00;--bad:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:820px;margin:0 auto;padding:28px 20px 60px}
+header{background:#0b1410;color:#f2f7f3;border-radius:18px;padding:30px 28px;margin-bottom:22px}
+header .k{color:#b6f24a;font-weight:700;letter-spacing:.12em;font-size:12px;text-transform:uppercase}
+header h1{font-size:36px;line-height:1.1;margin:6px 0 8px;letter-spacing:-.02em}
+header p{margin:0;color:#b9c8be;max-width:60ch}
+h2{font-size:23px;margin:36px 0 10px;letter-spacing:-.01em;padding-top:10px;border-top:2px solid var(--ink)}
+h3{font-size:17px;margin:20px 0 6px}
+p{margin:8px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.verdict b{display:block;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.verdict span{font-size:20px;font-weight:750;display:block;margin:2px 0 4px}
+.yes{color:var(--green)}.mid{color:var(--warn)}.no{color:var(--bad)}
+table{width:100%;border-collapse:collapse;font-size:15px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#eef3ee;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+tr.tot td{font-weight:750;background:#f1f6ea}
+ol,ul{padding-left:22px;margin:8px 0}li{margin:5px 0}
+code{background:#e9efe9;border-radius:6px;padding:1px 6px;font-size:14px}
+pre{background:#0b1410;color:#e6f0e8;border-radius:12px;padding:14px 16px;overflow-x:auto;font-size:13.5px;line-height:1.5}
+.note{border-left:4px solid var(--lime);background:#f1f6ea;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.note.w{border-color:#d89614;background:#fff6e3}
+.small{font-size:14px;color:var(--mute)}
+.toc a{color:var(--green);text-decoration:none;font-weight:600}
+.toc{columns:2;font-size:15px}
+.big{font-size:30px;font-weight:800;letter-spacing:-.02em;color:var(--green)}
+@media print{body{background:#fff}.wrap{padding:0}h2{break-after:avoid}.card,table,pre{break-inside:avoid}header{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media(max-width:600px){.toc{columns:1}header h1{font-size:28px}}
+</style>
+</head>
+<body><div class="wrap">
+
+<header>
+  <div class="k">Owner's guide · December 2026</div>
+  <h1>Pin High</h1>
+  <p>Your pocket caddie, built on the GolfKit API: live GPS yardages, satellite hole maps, 3D greens, putt reads, scoring with handicap, and AI swing analysis.</p>
+</header>
+
+<div class="card toc">
+  <div><a href="#answers">1. Straight answers</a></div>
+  <div><a href="#built">2. What got built</a></div>
+  <div><a href="#install">3. Get it on your phone</a></div>
+  <div><a href="#course">4. Using it on the course</a></div>
+  <div><a href="#cost">5. What it costs</a></div>
+  <div><a href="#watch">6. Apple Watch</a></div>
+  <div><a href="#testers">7. Sharing with testers</a></div>
+  <div><a href="#limits">8. Limits and what I could not verify</a></div>
+  <div><a href="#cto">9. Handoff notes for Muhammad Ali</a></div>
+</div>
+
+<h2 id="answers">1. Straight answers</h2>
+<div class="grid">
+  <div class="card verdict"><b>Is the link safe?</b><span class="yes">Yes</span>The link is a plain text instruction sheet for the GolfKit API. I read all of it. Nothing hidden, nothing that asks for more than your API key. The API is prepaid, so the most anyone can ever lose is the balance on the account.</div>
+  <div class="card verdict"><b>Better than 18Birdies?</b><span class="mid">In three places, yes. Overall, not yet.</span>The green reading, the putt aim and the 6 cent swing analysis are real advantages. 18Birdies still wins on polish, a native watch app, social features and years of course mapping.</div>
+  <div class="card verdict"><b>Does it work today?</b><span class="yes">Yes, tested live</span>I ran the full flow against The Woodlands in Hampton with your key: search, tees, scorecard, GPS yardages, hole map, hazards, 3D green and a putt read all came back correct.</div>
+</div>
+<p>The honest pitch: this is a caddie tuned to you for pennies a round, and you own it. It is not a finished consumer product you could put in the App Store tomorrow.</p>
+
+<h2 id="built">2. What got built</h2>
+<table>
+<tr><th>Screen</th><th>What it does</th><th>Status</th></tr>
+<tr><td><b>Play</b></td><td>Course search by name or near you. Tee picker with a "which tee should I play" recommendation. Big front / center / back yardages that update from your GPS. Satellite hole map: tap any spot for distance to it and distance left to the green. Bunker and water distances (to reach, to carry). Plays-like yardage for elevation. Score and putts entry. Tee times and booking link.</td><td class="yes"><b>Tested live</b></td></tr>
+<tr><td><b>Green</b></td><td>A 3D model of the green from lidar survey, colored low to high with downhill arrows. Spin it, tilt it, exaggerate the relief. Tap to place the ball and the pin, then get the read: aim in inches and cups, uphill or downhill, break direction, expected putts.</td><td class="yes"><b>Tested live</b></td></tr>
+<tr><td><b>Card</b></td><td>Full scorecard with gross, net, Stableford points and putts. Handicap strokes are worked out for your Handicap Index on the tees you picked. Share the round as a text.</td><td class="yes"><b>Tested live</b></td></tr>
+<tr><td><b>Swing</b></td><td>Upload one swing video. Get a swing score, key faults, coaching with drills, and key frames. Ball tracer mode for shots filmed from behind. Delete any swing from GolfKit with one tap.</td><td class="mid"><b>Upload path tested. Results screen not tested with a real swing.</b></td></tr>
+<tr><td><b>More</b></td><td>Your handicap, driver distance, green speed. Live balance and today's spend broken out by feature. Tester sharing.</td><td class="yes"><b>Tested live</b></td></tr>
+</table>
+<p class="small">Wind is built into the app but GolfKit has wind in private beta and it is switched off on your account. Email developers@grassy.golf and ask them to enable it. The Wind button will start working with no changes on our side.</p>
+
+<h2 id="install">3. Get it on your phone</h2>
+<p>The app is a web app that installs to your home screen and runs full screen like a native app. A phone only shares GPS with a page served over HTTPS, so it needs to live at a real web address. Two ways to do that:</p>
+
+<div class="grid">
+<div class="card"><h3 style="margin-top:0">Option A: Static site</h3>
+<p><b>Good for:</b> you, this week.</p>
+<p>Put the <code>golf</code> folder on any static host (GitHub Pages, Netlify, S3 + CloudFront). Open the address on your phone, paste your GolfKit key under More, done. The key stays on your phone.</p>
+<p><b>Gets you:</b> everything except swing video upload.</p>
+<p><b>Cost:</b> free.</p></div>
+<div class="card"><h3 style="margin-top:0">Option B: Hosted with server.js</h3>
+<p><b>Good for:</b> testers, and swing analysis.</p>
+<p>Run the included <code>server.js</code> on any Node host (AWS App Runner, Lightsail, Render). The key lives on the server. Testers get an access code and never see the key.</p>
+<p><b>Gets you:</b> everything, including swing upload, tester codes, a daily spend cap per tester, and the watch shortcut.</p>
+<p><b>Cost:</b> roughly $0 to $7 a month for hosting.</p></div>
+</div>
+
+<h3>Then, on your iPhone</h3>
+<ol>
+  <li>Open the app address in <b>Safari</b>.</li>
+  <li>Tap the Share button, then <b>Add to Home Screen</b>. It now opens full screen with its own icon.</li>
+  <li>Open it, go to <b>More</b>. Enter your Handicap Index, driver distance and the green speed you usually play (10 is average).</li>
+  <li>Option A only: paste your GolfKit key. Option B: enter your access code when asked.</li>
+  <li>The first time you start a round, tap <b>Allow While Using App</b> when it asks for location, and make sure <b>Precise Location</b> is on (Settings, Privacy, Location Services, Safari Websites).</li>
+</ol>
+<div class="note w"><b>Change your API key.</b> The key you pasted into our chat should be treated as exposed. Go to golfkit.dev/app, create a new key, delete the old one, and use the new one going forward. The app never stores a key in its code, so nothing else changes.</div>
+
+<h2 id="course">4. Using it on the course</h2>
+<h3>Before you tee off</h3>
+<ol>
+  <li><b>Play</b> tab, then <b>Courses near me</b> (or type the name). A green "GPS ready" tag means the holes are mapped. "Scorecard only" means scoring works but no yardages.</li>
+  <li>Pick your tees. Not sure? Tap <b>Which tee should I play?</b></li>
+  <li>Tap <b>Start round</b>. Do this in the parking lot while you have signal. The whole day's data is then kept on the phone for 24 hours, so a dead spot on the back nine will not hurt you for holes you have already opened.</li>
+</ol>
+<h3>On every shot</h3>
+<ul>
+  <li>The three big numbers are <b>front, center, back</b> of the green from where you stand. A green dot and "Live GPS" means it is tracking you. If it says "from the tee", you are not on that hole yet or GPS has not locked.</li>
+  <li><b>Tap the map</b> on a landing spot. You get yards to that spot and yards left to the green from there. That is your layup tool.</li>
+  <li><b>Plays like</b> adjusts for uphill or downhill (about 1 yard per 3 feet). Tap a target on the map first and it adjusts to that target instead of the green.</li>
+  <li><b>Hazards ahead</b> lists each bunker and water hazard with yards to reach it and yards to carry it.</li>
+  <li>Enter strokes and putts, tap <b>Next hole</b>. When you walk onto the next tee with a score entered, it moves on by itself.</li>
+</ul>
+<h3>On the green</h3>
+<ol>
+  <li>Tap <b>Read green</b>. The green loads in 3D, viewed from the fairway. Blue is low, red is high, arrows point downhill.</li>
+  <li>Stand at your ball and tap <b>Ball = me</b>, or tap the ball's spot on the model. Then tap where the pin is.</li>
+  <li>Tap <b>Read this putt</b>. You get an aim point ("Aim 14 in left, 3.3 cups"), the distance, the elevation change, and how many putts a good player averages from there.</li>
+</ol>
+<div class="note">The read is from a lidar survey of the surface. It does not know grain, moisture, wind or exactly where the cup was cut today, and phone GPS is only good to about 3 yards. Placing the ball and pin by eye on the model is more accurate than GPS for short putts. Treat it as a second opinion that is right about direction far more often than about exact inches.</div>
+<h3>Swing coach (range or backyard)</h3>
+<ol>
+  <li>Prop the phone still at hip height, 10 to 15 feet away. Whole body and club in frame from setup to finish.</li>
+  <li>Film <b>one</b> swing, 3 to 10 seconds. Down the line (behind you, looking at the target) or face on.</li>
+  <li>Swing tab, pick camera angle, hand and club, choose the video, tick the consent box, tap <b>Analyze</b>. It takes a minute or two.</li>
+</ol>
+<p class="small">GolfKit keeps swing videos and may use them to improve its models. That is why the consent box is there. If a tester films someone else, that person needs to agree too. Any swing can be deleted from the results screen. Putting strokes are not analyzed and still get charged.</p>
+
+<h2 id="cost">5. What it costs</h2>
+<p>No subscription. You load a prepaid balance at GolfKit and each feature draws it down by a fraction of a cent. If a lookup finds nothing, it is free. The app shows your live balance and today's spend by feature under <b>More</b>.</p>
+
+<h3>Per round</h3>
+<table>
+<tr><th>What you do</th><th class="n">Each</th><th class="n">Times</th><th class="n">Round total</th></tr>
+<tr><td>Find the course, pick tees, load the scorecard</td><td class="n">once</td><td class="n">1</td><td class="n">$0.014</td></tr>
+<tr><td>Open a hole (geometry, satellite map, bunkers, water)</td><td class="n">$0.005</td><td class="n">18</td><td class="n">$0.09</td></tr>
+<tr><td>Live GPS yardages, hazard distances, tap-the-map distances</td><td class="n">free</td><td class="n">unlimited</td><td class="n">$0.00</td></tr>
+<tr><td>Plays-like yardage</td><td class="n">$0.002</td><td class="n">10</td><td class="n">$0.02</td></tr>
+<tr><td>Load a 3D green (model plus slope summary)</td><td class="n">$0.02</td><td class="n">18</td><td class="n">$0.36</td></tr>
+<tr><td>Putt read</td><td class="n">$0.005</td><td class="n">18</td><td class="n">$0.09</td></tr>
+<tr class="tot"><td>Full round, every feature on every hole</td><td class="n"></td><td class="n"></td><td class="n">about $0.58</td></tr>
+<tr><td>Yardages and maps only, no greens</td><td class="n"></td><td class="n"></td><td class="n">about $0.10</td></tr>
+</table>
+<p class="small">Yardages are free because the app pulls each hole once and does the math on your phone, which is how GolfKit recommends doing it. Playing the same course twice inside 24 hours reuses what is already on the phone.</p>
+
+<h3>Everything else</h3>
+<table>
+<tr><th>Feature</th><th class="n">Cost</th><th>Notes</th></tr>
+<tr><td>Swing analysis</td><td class="n">about $0.06 per swing</td><td>$0.05 for the analysis plus about a penny of status and results calls. A 20 swing range session is about $1.20.</td></tr>
+<tr><td>Ball tracer</td><td class="n">about $0.012 per shot</td><td>Refunded if no ball path is found.</td></tr>
+<tr><td>Tee time search</td><td class="n">$0.005</td><td>Free when the course has no readable tee sheet.</td></tr>
+<tr><td>Tee recommendation</td><td class="n">$0.002</td><td></td></tr>
+<tr><td>Watch shortcut glance</td><td class="n">$0.001 to $0.002</td><td>40 glances a round is 4 to 8 cents.</td></tr>
+<tr><td>Wind (when enabled)</td><td class="n">$0.002 per hole</td><td>Private beta. Off on your account today.</td></tr>
+</table>
+
+<h3>A year, for scale</h3>
+<div class="grid">
+  <div class="card"><div class="big">about $36</div>40 full-feature rounds ($23) plus 200 swing analyses ($12).</div>
+  <div class="card"><div class="big">$0 to $84</div>Hosting. Free on a static host. Up to about $7 a month on a small always-on server.</div>
+  <div class="card"><div class="big">$99</div>Apple Developer Program, only if you go for a native watch app (section 6).</div>
+</div>
+<p class="small">For comparison, 18Birdies Premium has listed at roughly $100 a year. Check their current price before you quote that number to anyone.</p>
+<div class="note"><b>Where your balance stands.</b> The account started with about $1.00 of free credit. Building and testing used about 12 cents. The remaining 88 cents covers one full-feature round and a few swings. Add $10 at golfkit.dev/app before your first real round and you are set for months.</div>
+<div class="note w"><b>Three things in the API this app deliberately never calls,</b> because they are priced for game studios: playable course grids ($1 a hole, $7 a nine, $15 a course), course baking ($25), and GPU warm-up for swing batches ($0.65). The hosted server blocks them outright for testers.</div>
+
+<h2 id="watch">6. Apple Watch</h2>
+<p>Straight talk: a web app cannot run on an Apple Watch. Apple does not allow it. There are two real paths.</p>
+<h3>Path 1, this week: a Shortcut on your watch (no developer needed)</h3>
+<p>The Shortcuts app runs on Apple Watch, can read your location and can call a web address. That gets you front / center / back on your wrist with one tap or a complication. It needs Option B hosting, because the server gives the watch a one-line answer.</p>
+<ol>
+  <li>On your iPhone open <b>Shortcuts</b>, tap <b>+</b>, name it "Yardage".</li>
+  <li>Add action <b>Get Current Location</b>.</li>
+  <li>Add action <b>Get Contents of URL</b> and set the URL to the line below. Type it in, then swap the two placeholders for the <b>Latitude</b> and <b>Longitude</b> of Current Location using the variable picker.</li>
+</ol>
+<pre>https://YOUR-APP-ADDRESS/api/watch?code=YOUR-CODE&amp;course=COURSE-ID&amp;lat=LATITUDE&amp;lng=LONGITUDE</pre>
+<ol start="4">
+  <li>Add action <b>Show Result</b> with the output of the previous step.</li>
+  <li>Tap the info button, turn on <b>Show on Apple Watch</b>. Add it as a complication on your watch face if you like.</li>
+</ol>
+<p>Tap it on the course and the watch shows, for example: <code>Hole 1: 123 / 139 / 154</code>. I tested that address and that exact output on the server. I could not test the Shortcut itself on a physical watch from here, so expect five minutes of fiddling the first time. The course ID is shown in small print under the course name when you pick a course in the app (The Woodlands in Hampton is 8709). Change it in the Shortcut when you play somewhere else.</p>
+<h3>Path 2, the real thing: a native watch app</h3>
+<p>A proper watch app with always-on yardages and haptics is a native Swift build. It needs a Mac with Xcode, the $99 a year Apple Developer account, and TestFlight to get it to testers. The API work is already proven here, so this is a UI job on top of the same calls. Budget one to two weeks for Muhammad Ali or a contract iOS developer. I would not start it until you and a few testers have played three or four rounds with the phone app and know what you want on the wrist.</p>
+
+<h2 id="testers">7. Sharing with testers</h2>
+<table>
+<tr><th>Way</th><th>How</th><th>Trade-off</th></tr>
+<tr><td><b>Best: hosted with access codes</b> (Option B)</td><td>Give each tester the app address and their own code, for example <code>owyn</code> or <code>guest1</code>. You set the list of codes on the server.</td><td>They never see your key. Each code has a daily spend cap ($2 by default). You pay for their usage, which is pennies.</td></tr>
+<tr><td><b>Simplest: everyone brings a key</b> (Option A)</td><td>More, then <b>Copy app link</b>. Each tester makes a free GolfKit account, gets the starter credit, and pastes their own key.</td><td>Zero cost and zero risk to you. More friction for them, and no swing upload.</td></tr>
+<tr><td><b>Quick and dirty: link with your key</b> (Option A)</td><td>More, then <b>Copy link with my key</b>. The tester taps the link and is in.</td><td>Anyone who gets that link can spend your balance. Only for people you trust, with a small balance on the account. To cut everyone off, delete that key at GolfKit.</td></tr>
+</table>
+<p>What to ask testers to check: do the yardages match a laser or a marked sprinkler head, are any bunkers or ponds missing, does the putt read break the right way, and where did the app feel slow.</p>
+
+<h2 id="limits">8. Limits and what I could not verify</h2>
+<ul>
+  <li><b>Swing results screen.</b> I tested starting a job and uploading a file through the server (it worked), then cancelled before any charge. I had no real swing video, and GolfKit does not publish the exact layout of its results. The results screen is built to display whatever comes back, but the first real swing may need a formatting pass. Same for the ball tracer.</li>
+  <li><b>Course coverage is uneven.</b> Hole shapes come from OpenStreetMap. Around Hampton: The Woodlands is fully mapped with lidar greens on all 18. At The Hamptons, two of the three nine-hole combinations are mapped and one is not. Hazards that nobody has mapped will not show up, and the app says so.</li>
+  <li><b>Yardage accuracy.</b> The app's math matched GolfKit's own answers within one yard in testing. Real accuracy on the course is limited by phone GPS, typically 3 to 5 yards. A laser is still better for exact pin distance.</li>
+  <li><b>The pin.</b> Nobody has today's pin sheet. Front, center and back are what you get, plus wherever you tap.</li>
+  <li><b>Lidar can be old.</b> If a green was rebuilt after the survey, the 3D model is wrong for that green.</li>
+  <li><b>Not tested on a real iPhone or outdoors.</b> Everything was tested in a phone-sized browser with a simulated position on the first fairway at The Woodlands. Battery drain with the screen kept awake for four hours is unmeasured. Bring a charger the first time.</li>
+  <li><b>Tournament play.</b> Slope and green-reading aids are not allowed in most competitions. Fine for casual rounds.</li>
+  <li><b>Data rules.</b> GolfKit's terms allow keeping course data on the phone for 24 hours only, and require the map and data credits you see in the app. The app follows both. Do not remove the credits.</li>
+</ul>
+
+<h2 id="cto">9. Handoff notes for Muhammad Ali</h2>
+<table>
+<tr><th>File</th><th>What it is</th></tr>
+<tr><td><code>golf/index.html</code></td><td>The whole app. Vanilla JS, no build step, no dependencies. Detects <code>api/config</code> on its own origin: if present it runs in server mode (access code, proxied calls), otherwise direct mode (key in localStorage, calls api.golfkit.dev, which sends open CORS headers).</td></tr>
+<tr><td><code>golf/server.js</code></td><td>Node 18+, zero dependencies. Static files, <code>/api/tools/:tool</code> proxy with a tool allowlist, <code>/api/upload</code> relay for swing video, <code>/api/watch</code> plain-text yardage, per-code daily cap (in memory).</td></tr>
+<tr><td><code>golf/sw.js</code>, <code>manifest.webmanifest</code>, icons</td><td>Home screen install and an offline shell.</td></tr>
+</table>
+<pre>GOLFKIT_API_KEY=gk_live_xxx \
+ACCESS_CODES=barrett,owyn,guest1 \
+DAILY_CAP_USD=2 \
+PORT=8080 \
+node golf/server.js</pre>
+<ul>
+  <li>Must sit behind HTTPS or iOS will not grant location.</li>
+  <li>Why the relay exists: GolfKit's signed upload URL is on Google Cloud Storage with no CORS headers, so a browser cannot PUT to it directly. The relay only forwards to <code>storage.googleapis.com/grassy-*</code>.</li>
+  <li>The daily cap is in memory and resets on restart. Move it to DynamoDB or Redis before this goes past a handful of testers.</li>
+  <li>GolfKit also exposes an MCP endpoint at <code>https://api.golfkit.dev/mcp</code> (Bearer key) if you want these tools inside an agent or an n8n flow.</li>
+  <li>API reference: <code>https://api.golfkit.dev/openapi.json</code>. Price list: <code>https://api.golfkit.dev/v1/tools</code>. Terms: <code>https://api.golfkit.dev/terms</code>.</li>
+  <li>Sensible next builds, in order: results formatting after the first real swing, club distances with a "club for this yardage" suggestion, wind once enabled, shot tracking for strokes-gained, then the native watch app.</li>
+</ul>
+
+<p class="small" style="margin-top:30px">Golf data by GolfKit (Grassy). Hole geometry © OpenStreetMap contributors. Maps © Mapbox © OpenStreetMap. Elevation: U.S. Geological Survey 3D Elevation Program. Prices are GolfKit's published per-call prices as of December 17, 2026 and can change.</p>
+</div></body></html>

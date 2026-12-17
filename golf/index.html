@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0b1410">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pin High">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<title>Pin High</title>
+<style>
+:root{--bg:#0b1410;--panel:#13201a;--panel2:#1a2b23;--line:#27402f;--ink:#f2f7f3;--mute:#8fa598;--acc:#b6f24a;--acc2:#4ad6a0;--warn:#ffb648;--bad:#ff6b5e;--water:#4aa8ff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overscroll-behavior:none}
+body{display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+#view{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 14px 24px}
+nav{display:flex;background:#08100c;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;display:block;min-height:0;border-radius:0;background:none;border:0;color:var(--mute);padding:9px 0 8px;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+nav button svg{display:block;margin:0 auto 3px;width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--acc)}
+h1{font-size:24px;margin:4px 0 2px;letter-spacing:-.01em}
+h2{font-size:13px;margin:18px 0 8px;color:var(--mute);text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+p{margin:6px 0}
+.mute{color:var(--mute)}.small{font-size:13px}.tiny{font-size:11px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.row{display:flex;gap:10px;align-items:center}.row>.grow{flex:1;min-width:0}
+.wrap{flex-wrap:wrap}
+button,.btn{font:inherit;font-weight:650;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);padding:12px 14px;min-height:46px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button.pri{background:var(--acc);color:#0b1410;border-color:var(--acc)}
+button.ghost{background:none}
+button.sm{min-height:36px;padding:6px 11px;font-size:14px;border-radius:10px}
+button:disabled{opacity:.45}
+button.sel{border-color:var(--acc);color:var(--acc)}
+input,select{font:inherit;width:100%;background:#0a120e;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px;min-height:46px}
+label{display:block;font-size:12px;color:var(--mute);margin:10px 0 4px;font-weight:600;letter-spacing:.03em;text-transform:uppercase}
+.list>button{display:block;width:100%;text-align:left;margin:8px 0;padding:13px 14px}
+.list b{display:block}
+.pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--panel2);color:var(--mute);border:1px solid var(--line);vertical-align:middle}
+.pill.ok{color:var(--acc);border-color:#48661c}.pill.no{color:var(--warn);border-color:#6b4c18}
+/* play */
+.holebar{display:flex;align-items:center;gap:8px}
+.holebar .num{font-size:30px;font-weight:800;letter-spacing:-.02em}
+.holebar .meta{font-size:13px;color:var(--mute);line-height:1.25}
+.yd{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:8px;text-align:center;margin:10px 0 4px}
+.yd div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 2px 10px}
+.yd small{display:block;font-size:11px;letter-spacing:.1em;color:var(--mute);font-weight:700}
+.yd b{font-size:42px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.yd .c{border-color:var(--acc)}.yd .c b{font-size:66px;color:var(--acc)}
+.src{font-size:12px;color:var(--mute);text-align:center;margin-bottom:8px}
+.src i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mute);margin-right:5px}
+.src.live i{background:var(--acc);box-shadow:0 0 8px var(--acc)}
+.mapwrap{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#000;line-height:0}
+.mapwrap img,.mapwrap canvas{width:100%;height:auto;display:block}
+.mapwrap canvas{position:absolute;inset:0;height:100%;touch-action:manipulation}
+.attr{font-size:10px;color:var(--mute);margin-top:4px;line-height:1.4}.attr a{color:var(--mute)}
+.haz{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
+.haz:last-child{border:0}.haz b{font-variant-numeric:tabular-nums}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:#e8d9a0}.dot.w{background:var(--water)}
+.score{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:46px;padding:0;font-size:22px}
+.step b{min-width:34px;text-align:center;font-size:26px;font-variant-numeric:tabular-nums}
+/* green */
+#g3d{width:100%;aspect-ratio:1/1;display:block;background:radial-gradient(#15251c,#0a120e);border-radius:14px;border:1px solid var(--line);touch-action:none}
+.read{font-size:17px;line-height:1.45}.read b{color:var(--acc)}
+.big{font-size:34px;font-weight:800;color:var(--acc);letter-spacing:-.02em;line-height:1.05}
+.legend{height:8px;border-radius:4px;background:linear-gradient(90deg,#2b6cff,#22c7a9,#7ddc3a,#ffd23a,#ff5a3a);margin:8px 0 2px}
+/* card */
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}
+th,td{padding:7px 3px;text-align:center;border-bottom:1px solid var(--line)}
+th{font-size:10px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+tr.tot td{font-weight:800;background:var(--panel2)}
+td.u{color:var(--acc2);font-weight:700}td.o{color:var(--warn)}td.oo{color:var(--bad)}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+.kv:last-child{border:0}.kv span:first-child{color:var(--mute)}.kv span:last-child{text-align:right}
+.gen h4{margin:12px 0 4px;font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.07em}
+.gen .item{background:var(--panel2);border-radius:10px;padding:10px;margin:6px 0}
+.gen img{max-width:100%;border-radius:10px;margin:6px 0}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#000;border:1px solid var(--line);color:var(--ink);padding:10px 16px;border-radius:99px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:88vw;text-align:center;z-index:9}
+#toast.on{opacity:1}
+.spin{display:inline-block;width:16px;height:16px;border:2px solid var(--mute);border-top-color:var(--acc);border-radius:50%;animation:s 1s linear infinite;vertical-align:-3px;margin-right:6px}
+@keyframes s{to{transform:rotate(360deg)}}
+.err{color:var(--bad)}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:16px;max-width:90vw;padding:18px}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+@media(min-width:700px){body{max-width:520px;margin:0 auto;border-left:1px solid var(--line);border-right:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<div id="view"></div>
+<nav id="tabs"></nav>
+<div id="toast"></div>
+<dialog id="dlg"></dialog>
+<script>
+'use strict';
+/* ============ Pin High: a pocket caddie on the GolfKit API ============
+   Single file, no dependencies. Two ways to run it:
+   1. Static (any HTTPS host): each golfer pastes their own GolfKit key. It stays on their phone.
+   2. Behind server.js: the key lives on the server, testers enter an access code. Needed for swing video upload. */
+const API='https://api.golfkit.dev/v1/tools/';
+const DAY=864e5, YD=1.0936133;
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>/^https?:\/\//i.test(String(u||''))?esc(u):'#';
+const money=m=>'$'+(m/1e6).toFixed(m%1e4?3:2);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const S=Object.assign({key:'',code:'',hcp:'',driver:'',gender:'M',stimp:10,round:null,history:[],swings:[],spend:{day:'',total:0,by:{}},balance:null,noWind:false,tab:'play'},store.get('ph.state',{}));
+const save=()=>store.set('ph.state',S);
+let CFG={mode:'direct'};
+
+function toast(m,ms=2600){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),ms)}
+function ask(html,okText='OK'){return new Promise(res=>{const d=$('#dlg');d.innerHTML=html+`<div class="row" style="margin-top:14px"><button class="grow ghost" data-v="0">Cancel</button><button class="grow pri" data-v="1">${esc(okText)}</button></div>`;d.onclick=e=>{const b=e.target.closest('button[data-v]');if(b){d.close();res(b.dataset.v==='1')}};d.showModal()})}
+
+/* ---------- 24h cache (IndexedDB, memory fallback). GolfKit allows caching for a session, up to 24 hours. ---------- */
+const mem=new Map();let dbp=null;
+function db(){return dbp||(dbp=new Promise(res=>{try{const r=indexedDB.open('pinhigh',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}}))}
+async function cget(k){if(mem.has(k))return mem.get(k);const d=await db();if(!d)return null;return new Promise(res=>{try{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>{if(q.result)mem.set(k,q.result);res(q.result||null)};q.onerror=()=>res(null)}catch(e){res(null)}})}
+async function cput(k,v){mem.set(k,v);const d=await db();if(d)try{d.transaction('kv','readwrite').objectStore('kv').put(v,k)}catch(e){}}
+async function cclear(){mem.clear();const d=await db();if(d)try{d.transaction('kv','readwrite').objectStore('kv').clear()}catch(e){}}
+async function cprune(){const d=await db();if(!d)return;try{const st=d.transaction('kv','readwrite').objectStore('kv');st.openCursor().onsuccess=e=>{const c=e.target.result;if(!c)return;if(Date.now()-c.value.t>DAY)c.delete();c.continue()}}catch(e){}}
+
+/* ---------- API ---------- */
+async function api(tool,args={},opt={}){
+  const ck=tool+':'+JSON.stringify(args);
+  if(opt.cache){const c=await cget(ck);if(c&&Date.now()-c.t<DAY)return c.v}
+  if(CFG.mode==='direct'&&!S.key){const e=new Error('Add your GolfKit API key in More → Settings.');e.code='no_key';throw e}
+  const headers={'Content-Type':'application/json'};
+  if(CFG.mode==='direct')headers.Authorization='Bearer '+S.key;else headers['X-Access-Code']=S.code;
+  let r,j;
+  try{r=await fetch(CFG.mode==='direct'?API+tool:'api/tools/'+tool,{method:'POST',headers,body:JSON.stringify(args)})}
+  catch(e){const x=new Error('No connection. Check your signal and try again.');x.code='offline';throw x}
+  try{j=await r.json()}catch(e){j={}}
+  const u=j.usage||(j.data&&j.data.usage);
+  if(u){const day=new Date().toISOString().slice(0,10);if(S.spend.day!==day)S.spend={day,total:0,by:{}};
+    if(u.costMicros){S.spend.total+=u.costMicros;S.spend.by[tool]=(S.spend.by[tool]||0)+u.costMicros}
+    if(u.balanceMicros!=null)S.balance=u.balanceMicros;save()}
+  if(!r.ok||j.error){const er=j.error||{};const e=new Error(er.message||('Request failed ('+r.status+')'));e.code=er.code||('http_'+r.status);e.status=r.status;e.data=er;throw e}
+  if(opt.cache)cput(ck,{t:Date.now(),v:j.data});
+  return j.data;
+}
+
+/* ---------- geo ---------- */
+const rad=d=>d*Math.PI/180;
+function distYd(a,b){const p1=rad(a.latitude),p2=rad(b.latitude),dp=p2-p1,dl=rad(b.longitude-a.longitude);const x=Math.sin(dp/2)**2+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)**2;return 2*6371008.8*Math.asin(Math.sqrt(x))*YD}
+function bearing(a,b){const p1=rad(a.latitude),p2=rad(b.latitude),dl=rad(b.longitude-a.longitude);return (Math.atan2(Math.sin(dl)*Math.cos(p2),Math.cos(p1)*Math.sin(p2)-Math.sin(p1)*Math.cos(p2)*Math.cos(dl))*180/Math.PI+360)%360}
+const xy=(p,o)=>({x:rad(p.longitude-o.longitude)*Math.cos(rad(o.latitude))*6371008.8,y:rad(p.latitude-o.latitude)*6371008.8});
+let pos=null,watchId=null,wake=null;
+const sim=new URLSearchParams(location.search).get('sim');
+function startGPS(){
+  if(sim){const [la,lo]=sim.split(',').map(Number);pos={latitude:la,longitude:lo,accuracy:3,t:Date.now()};return}
+  if(watchId!=null||!navigator.geolocation)return;
+  watchId=navigator.geolocation.watchPosition(p=>{pos={latitude:p.coords.latitude,longitude:p.coords.longitude,accuracy:p.coords.accuracy,t:Date.now()};live()},
+    e=>{pos=null;live();if(e.code===1)toast('Location is off for this site. Turn it on in Settings to get live yardages.',5000)},{enableHighAccuracy:true,maximumAge:2000,timeout:20000});
+  if(navigator.wakeLock)navigator.wakeLock.request('screen').then(w=>wake=w).catch(()=>{});
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.round&&navigator.wakeLock)navigator.wakeLock.request('screen').then(w=>wake=w).catch(()=>{})});
+
+/* ---------- hole data ---------- */
+const H={};
+function polys(fc){const out=[];for(const f of((fc&&fc.features&&fc.features.features)||(fc&&fc.features)||[])){if(!f.geometry)continue;const g=f.geometry,rs=g.type==='Polygon'?[g.coordinates[0]]:g.type==='MultiPolygon'?g.coordinates.map(p=>p[0]):[];for(const ring of rs)out.push({kind:(f.properties&&f.properties.kind)||'bunker',penalty:f.properties&&f.properties.penalty,pts:ring.map(c=>({longitude:c[0],latitude:c[1]}))})}return out}
+async function loadHole(n){
+  if(H[n])return H[n];
+  const id=S.round.courseId,a={courseId:id,hole:n};
+  const [hole,map,bk,wt]=await Promise.all([
+    api('get_hole',a,{cache:1}),
+    api('get_hole_map',{...a,width:600,height:900},{cache:1}).catch(()=>null),
+    api('get_bunkers',a,{cache:1}).catch(()=>null),
+    api('get_water',a,{cache:1}).catch(()=>null)]);
+  const seen=new Set(),hz=[];
+  for(const p of [...polys(bk),...polys(wt)]){const k=p.kind+p.pts[0].latitude+p.pts[0].longitude;if(!seen.has(k)){seen.add(k);hz.push(p)}}
+  return H[n]={hole,map,hz};
+}
+function hazardsFrom(o,d){ // reach/carry in yards for hazards ahead of position o
+  const g=d.hole.green.center,toG=distYd(o,g),bg=bearing(o,g),cl=d.hole.centerline||[d.hole.tee,g],out=[];
+  for(const z of d.hz){let reach=1e9,carry=0,cx=0,cy=0;
+    const pts=[];z.pts.forEach((p,i)=>{pts.push(p);const q=z.pts[(i+1)%z.pts.length];pts.push({latitude:(p.latitude+q.latitude)/2,longitude:(p.longitude+q.longitude)/2})});
+    for(const p of pts){const dd=distYd(o,p);if(dd<reach)reach=dd;if(dd>carry)carry=dd;cx+=p.longitude;cy+=p.latitude}
+    const c={latitude:cy/pts.length,longitude:cx/pts.length};
+    let diff=Math.abs(bearing(o,c)-bg);if(diff>180)diff=360-diff;
+    if(diff>75||reach>toG+35||carry<8)continue;
+    let best=1e9,side='center';
+    for(let i=0;i<cl.length-1;i++){const a=xy(cl[i],c),b=xy(cl[i+1],c),vx=b.x-a.x,vy=b.y-a.y,L=vx*vx+vy*vy||1;let t=-(a.x*vx+a.y*vy)/L;t=Math.max(0,Math.min(1,t));const px=a.x+t*vx,py=a.y+t*vy,dist=Math.hypot(px,py);
+      if(dist<best){best=dist;const cr=vx*(-a.y)-vy*(-a.x);side=dist<4?'center':cr>0?'left':'right'}}
+    out.push({kind:z.kind,penalty:z.penalty,reach:Math.round(reach),carry:Math.round(carry),side});
+  }
+  return out.sort((a,b)=>a.reach-b.reach);
+}
+/* map projection, per the formula GolfKit returns with each image */
+function proj(m){const p=m.projection,Sz=512*Math.pow(2,p.zoom)*p.pixelRatio,W=p.imageWidth,Hh=p.imageHeight,b=rad(p.bearing);
+  const w=(la,lo)=>{const r=rad(la);return [(lo+180)/360*Sz,(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*Sz]};
+  const [cx,cy]=w(p.center.latitude,p.center.longitude);
+  return {W,H:Hh,mpp:p.metersPerPixel,
+    toPx(q){const [wx,wy]=w(q.latitude,q.longitude),dx=wx-cx,dy=wy-cy;return {x:W/2+dx*Math.cos(b)+dy*Math.sin(b),y:Hh/2-dx*Math.sin(b)+dy*Math.cos(b)}},
+    toLL(x,y){const dx=(x-W/2)*Math.cos(b)-(y-Hh/2)*Math.sin(b),dy=(x-W/2)*Math.sin(b)+(y-Hh/2)*Math.cos(b),wx=cx+dx,wy=cy+dy;return {longitude:wx/Sz*360-180,latitude:Math.atan(Math.sinh(Math.PI*(1-2*wy/Sz)))*180/Math.PI}}};
+}
+
+/* ---------- tabs ---------- */
+const ICON={play:'<path d="M6 21V4l11 4.5L6 13"/><circle cx="16" cy="19" r="2"/>',green:'<ellipse cx="12" cy="15" rx="9" ry="5"/><path d="M12 15V4l5 2.5-5 2.5"/>',card:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',swing:'<circle cx="9" cy="5" r="2"/><path d="M9 7v7l-3 7M9 14l4 7M9 9l8-4 3 9"/>',more:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>'};
+function nav(){$('#tabs').innerHTML=Object.keys(ICON).map(t=>`<button data-t="${t}" class="${S.tab===t?'on':''}"><svg viewBox="0 0 24 24">${ICON[t]}</svg>${t}</button>`).join('')}
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.t)};
+function go(t){S.tab=t;save();nav();render()}
+const V={};let token=0;
+function render(){token++;const v=$('#view');v.scrollTop=0;v.onclick=null;v.onchange=null;v.oninput=null;
+  if(CFG.mode==='server'&&CFG.codeRequired&&!S.code)return V.gate(v);
+  (V[S.tab]||V.play)(v)}
+function live(){if(S.tab==='play'&&S.round&&V.playLive)V.playLive()}
+function fail(v,e,retry){v.innerHTML=`<div class="card"><p class="err"><b>${esc(e.message)}</b></p>${e.code==='no_key'?'<button class="pri" id="tokey">Open settings</button>':'<button id="retry">Try again</button>'}</div>`;
+  const k=$('#tokey',v);if(k)k.onclick=()=>go('more');const r=$('#retry',v);if(r)r.onclick=retry||render}
+
+V.gate=v=>{v.innerHTML=`<h1>Pin High</h1><p class="mute">Enter the tester access code you were given.</p><div class="card"><label>Access code</label><input id="code" autocapitalize="off" autocomplete="off"><button class="pri" id="ok" style="width:100%;margin-top:12px">Continue</button><p class="err small" id="m"></p></div>`;
+  $('#ok',v).onclick=async()=>{S.code=$('#code',v).value.trim();try{await api('get_balance');save();render()}catch(e){S.code='';$('#m',v).textContent=e.status===401?'That code was not recognized.':e.message}}};
+
+/* ---------- PLAY: course picker ---------- */
+V.play=v=>S.round?V.hole(v):V.pick(v);
+V.pick=v=>{
+  v.innerHTML=`<h1>Pin High</h1><p class="mute">Find a course and start a round.</p>
+  <div class="row" style="margin-top:12px"><input id="q" class="grow" placeholder="Course name or city, ST" enterkeyhint="search"><button class="pri" id="go">Search</button></div>
+  <button id="near" style="width:100%;margin-top:8px">Courses near me</button>
+  <div id="res" class="list"></div>
+  ${S.history.length?`<h2>Recent rounds</h2><div class="list">${S.history.slice(0,5).map(r=>`<button data-c="${esc(r.courseId)}"><b>${esc(r.name)}</b><span class="mute small">${esc(r.date)} · ${r.gross} gross${r.holes<r.total?` thru ${r.holes}`:''}${r.pts!=null?` · ${r.pts} pts`:''}</span></button>`).join('')}</div>`:''}`;
+  const res=$('#res',v);
+  const run=async a=>{res.innerHTML='<p class="mute"><span class="spin"></span>Searching</p>';
+    try{const d=await api('search_courses',a);
+      res.innerHTML=(d.results||[]).map(c=>`<button data-c="${esc(c.id)}"><b>${esc(c.name)}</b><span class="mute small">${esc([c.city,c.state].filter(Boolean).join(', '))}${c.distanceKm!=null?' · '+(c.distanceKm*0.621).toFixed(1)+' mi':''}${c.access?' · '+esc(c.access):''}</span> <span class="pill ${c.holeGeometryAvailable?'ok':'no'}">${c.holeGeometryAvailable?'GPS ready':'scorecard only'}</span></button>`).join('')||'<p class="mute">No courses found.</p>'}
+    catch(e){e.code==='no_key'?fail(res,e):res.innerHTML=`<p class="err">${esc(e.code==='http_404'||/no (results|courses)/i.test(e.message)?'No courses found.':e.message)}</p>`}};
+  $('#go',v).onclick=()=>{const q=$('#q',v).value.trim();if(q)run({query:q,limit:12})};
+  $('#q',v).onkeydown=e=>{if(e.key==='Enter')$('#go',v).click()};
+  $('#near',v).onclick=()=>{if(pos)return run({latitude:pos.latitude,longitude:pos.longitude,radiusKm:40,limit:12});
+    if(!navigator.geolocation)return toast('Location is not available here.');res.innerHTML='<p class="mute"><span class="spin"></span>Getting your location</p>';
+    navigator.geolocation.getCurrentPosition(p=>run({latitude:p.coords.latitude,longitude:p.coords.longitude,radiusKm:40,limit:12}),()=>{res.innerHTML='<p class="err">Could not get your location. Search by name instead.</p>'},{enableHighAccuracy:true,timeout:15000})};
+  v.onclick=e=>{const b=e.target.closest('button[data-c]');if(b)V.course(v,b.dataset.c)};
+};
+V.course=async(v,id)=>{
+  v.innerHTML='<p class="mute"><span class="spin"></span>Loading course</p>';
+  try{
+    const [c,t]=await Promise.all([api('get_course',{courseId:id},{cache:1}),api('list_tees',{courseId:id},{cache:1}).catch(()=>({tees:[]}))]);
+    const tees=t.tees||[];let pick=Math.max(0,tees.findIndex(x=>x.gender===S.gender));
+    const draw=()=>{v.innerHTML=`<button class="sm ghost" id="back">‹ Courses</button><h1>${esc(c.name)}</h1>
+      <p class="mute">${esc([c.city,c.state].filter(Boolean).join(', '))} · ${c.holes||'?'} holes${c.access?' · '+esc(c.access):''} <span class="pill ${c.holeGeometryAvailable?'ok':'no'}">${c.holeGeometryAvailable?'GPS ready':'scorecard only'}</span></p><p class="tiny mute">Course ID ${esc(c.id)}</p>
+      <h2>Tees</h2><div class="row wrap">${tees.map((x,i)=>`<button class="sm ${i===pick?'sel':''}" data-i="${i}">${esc(x.name)} ${esc(x.gender||'')}</button>`).join('')||'<span class="mute">No tee sets on record. You can still play with GPS.</span>'}</div>
+      ${tees.length?'<button class="sm ghost" id="rec" style="margin-top:8px">Which tee should I play?</button><p id="recout" class="small mute"></p>':''}
+      <button class="pri" id="start" style="width:100%;margin-top:14px">Start round</button>
+      <h2>Tee times</h2><div class="row"><input type="date" id="date" class="grow" value="${new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10)}"><button id="tt">Search</button></div><div id="ttout"></div>`;
+      $('#back',v).onclick=()=>V.pick(v);
+      v.onclick=e=>{const b=e.target.closest('button[data-i]');if(b){pick=+b.dataset.i;draw()}};
+      const rec=$('#rec',v);if(rec)rec.onclick=async()=>{if(!S.driver&&S.hcp==='')return toast('Add your driver distance or handicap in More → Settings first.');
+        try{const a={courseId:id,gender:S.gender};if(S.driver)a.driverYards=+S.driver;if(S.hcp!=='')a.handicapIndex=+S.hcp;const r=await api('recommend_tee',a);$('#recout',v).textContent=r.reason||'';const i=tees.findIndex(x=>x.name===r.recommended.name&&x.gender===r.recommended.gender);if(i>=0){pick=i;const keep=r.reason;draw();$('#recout',v).textContent=keep}}catch(e){toast(e.message)}};
+      $('#start',v).onclick=()=>startRound(v,c,tees[pick]);
+      $('#tt',v).onclick=async()=>{const o=$('#ttout',v);o.innerHTML='<p class="mute"><span class="spin"></span>Checking the tee sheet</p>';
+        try{const d=await api('search_tee_times',{courseId:id,date:$('#date',v).value});const times=d.teeTimes||d.times||d.results||[];
+          if(times.length)o.innerHTML='<div class="list">'+times.slice(0,30).map(x=>`<a class="btn" style="width:100%;justify-content:space-between;margin:6px 0" target="_blank" rel="noopener" href="${safeUrl(x.bookUrl||x.bookingUrl||d.bookingUrl)}"><b>${esc(x.time||x.localTime||x.startTime||'')}</b><span class="mute small">${esc([x.price!=null?(typeof x.price==='number'?'$'+x.price:x.price):'',x.spots!=null?x.spots+' spots':x.openSpots!=null?x.openSpots+' spots':'',x.holes?x.holes+' holes':''].filter(Boolean).join(' · '))}</span></a>`).join('')+'</div>';
+          else throw 0}
+        catch(e){try{const b=await api('get_booking_options',{courseId:id},{cache:1});o.innerHTML=`<div class="card"><p>No live tee sheet for this course.</p><p class="mute small">${esc(b.howToBook||'')}</p><div class="row">${b.bookingUrl?`<a class="btn grow" target="_blank" rel="noopener" href="${safeUrl(b.bookingUrl)}">Booking page</a>`:''}${b.phone?`<a class="btn grow" href="tel:${esc(b.phone.replace(/[^\d+]/g,''))}">Call ${esc(b.phone)}</a>`:''}</div></div>`}catch(x){o.innerHTML=`<p class="err">${esc(x.message)}</p>`}}};
+    };draw();
+  }catch(e){fail(v,e,()=>V.course(v,id))}
+};
+async function startRound(v,c,tee){
+  v.innerHTML='<p class="mute"><span class="spin"></span>Setting up your round</p>';
+  try{
+    let holes=[],hcp=null;
+    if(tee){const a={courseId:c.id,tee:tee.name,gender:tee.gender};if(S.hcp!=='')a.handicapIndex=+S.hcp;
+      try{const sc=await api('get_tee_scorecard',a,{cache:1});holes=sc.holes||[];hcp=sc.handicap||null}catch(e){if(e.code==='no_key'||e.code==='offline')throw e}}
+    let geo=[];try{geo=(await api('list_holes',{courseId:c.id},{cache:1})).holes||[]}catch(e){if(!holes.length)throw e}
+    if(!holes.length)holes=geo.map(g=>({number:g.number,par:g.par,yards:g.yards,strokeIndex:null,strokesReceived:0}));
+    if(!holes.length)throw new Error('No scorecard or hole data on record for this course.');
+    const cov={};geo.forEach(g=>cov[g.number]=g.coverage||{});
+    S.round={courseId:c.id,name:c.name,tee:tee?tee.name:null,gender:tee?tee.gender:null,holes,hcp,cov,geo:geo.length>0,scores:{},cur:holes[0].number,started:Date.now()};
+    save();for(const k in H)delete H[k];startGPS();render();
+  }catch(e){fail(v,e,()=>startRound(v,c,tee))}
+}
+function endRound(){const r=S.round;if(!r)return;const t=totals(r);
+  if(t.holes)S.history.unshift({courseId:r.courseId,name:r.name,date:new Date(r.started).toLocaleDateString(),tee:r.tee,gross:t.gross,net:t.net,pts:r.hcp?t.pts:null,holes:t.holes,total:r.holes.length});
+  S.history=S.history.slice(0,30);S.round=null;save();for(const k in H)delete H[k];render()}
+function totals(r){let gross=0,net=0,pts=0,par=0,holes=0,putts=0;for(const h of r.holes){const s=r.scores[h.number];if(!s||!s.g)continue;holes++;gross+=s.g;par+=h.par;const sr=h.strokesReceived||0;net+=s.g-sr;pts+=Math.max(0,2+h.par+sr-s.g);putts+=s.p||0}return {gross,net,pts,par,holes,putts}}
+
+/* ---------- PLAY: hole ---------- */
+let target=null,pl=null;
+V.hole=async v=>{
+  const r=S.round,my=token,n=r.cur,hc=r.holes.find(h=>h.number===n)||r.holes[0],idx=r.holes.indexOf(hc);
+  startGPS();target=null;pl=null;V.playLive=null;
+  const sc=r.scores[n]||{};
+  v.innerHTML=`<div class="holebar"><button class="sm ghost" id="prev" ${idx<=0?'disabled':''}>‹</button>
+    <div class="grow"><span class="num">Hole ${n}</span><div class="meta">Par ${hc.par} · ${hc.yards||'–'} yd${hc.strokeIndex?' · SI '+hc.strokeIndex:''}${hc.strokesReceived?' · '+(hc.strokesReceived>0?'+':'')+hc.strokesReceived+' stroke'+(Math.abs(hc.strokesReceived)>1?'s':''):''}</div></div>
+    <button class="sm ghost" id="next" ${idx>=r.holes.length-1?'disabled':''}>›</button></div>
+  <div class="tiny mute">${esc(r.name)}${r.tee?' · '+esc(r.tee)+' tees':''}</div>
+  <div class="yd"><div><small>FRONT</small><b id="yf">–</b></div><div class="c"><small>CENTER</small><b id="yc">–</b></div><div><small>BACK</small><b id="yb">–</b></div></div>
+  <div class="src" id="src"><i></i><span>Loading hole</span></div>
+  <div class="row"><button class="grow sm" id="pl">Plays like</button><button class="grow sm" id="wind" ${S.noWind?'hidden':''}>Wind</button><button class="grow sm" id="gbtn">Read green</button></div>
+  <div id="plout" class="small mute" style="margin:6px 2px"></div>
+  <div id="map"></div>
+  <h2>Hazards ahead</h2><div class="card" id="haz"><span class="mute">–</span></div>
+  <h2>Score</h2><div class="card">
+    <div class="score"><span>Strokes</span><div class="step"><button data-k="g" data-d="-1">−</button><b id="sg">${sc.g||'–'}</b><button data-k="g" data-d="1">+</button></div></div>
+    <div class="score" style="margin-top:10px"><span>Putts</span><div class="step"><button data-k="p" data-d="-1">−</button><b id="sp">${sc.p!=null?sc.p:'–'}</b><button data-k="p" data-d="1">+</button></div></div>
+    <div class="small mute" id="snet" style="margin-top:8px"></div>
+    <button class="pri" id="save" style="width:100%;margin-top:10px">${idx>=r.holes.length-1?'Finish round':'Next hole ›'}</button></div>
+  <button class="ghost sm" id="end" style="width:100%;margin-top:6px">End round</button>`;
+  const mv=d=>{const j=idx+d;if(j>=0&&j<r.holes.length){r.cur=r.holes[j].number;save();render()}};
+  $('#prev',v).onclick=()=>mv(-1);$('#next',v).onclick=()=>mv(1);
+  $('#gbtn',v).onclick=()=>go('green');
+  $('#end',v).onclick=async()=>{if(await ask('<b>End this round?</b><p class="mute small">Your scores are saved to Recent rounds.</p>','End round'))endRound()};
+  const netLine=()=>{const s=r.scores[n];$('#snet',v).textContent=s&&s.g?`${rel(s.g-hc.par)} · net ${s.g-(hc.strokesReceived||0)}${r.hcp?' · '+Math.max(0,2+hc.par+(hc.strokesReceived||0)-s.g)+' pts':''}`:''};
+  netLine();
+  v.onclick=e=>{const b=e.target.closest('button[data-k]');if(!b)return;const s=r.scores[n]||(r.scores[n]={}),k=b.dataset.k,d=+b.dataset.d;
+    if(k==='g')s.g=Math.max(1,(s.g||hc.par-d)+d);else s.p=Math.max(0,(s.p==null?(d>0?1:2):s.p)+d);
+    $('#sg',v).textContent=s.g||'–';$('#sp',v).textContent=s.p!=null?s.p:'–';save();netLine()};
+  $('#save',v).onclick=()=>{if(idx>=r.holes.length-1)go('card');else mv(1)};
+  if(!r.geo){$('#src span',v).textContent='No GPS mapping for this course. Scorecard only.';return}
+  let d;try{d=await loadHole(n)}catch(e){if(my===token){$('#src span',v).textContent=e.message;$('#src',v).classList.add('err')}return}
+  if(my!==token)return;
+  const g=d.hole.green;let P=null,ctx=null,cv=null;
+  if(d.map&&d.map.mapImages&&d.map.mapImages[0]){const im=d.map.mapImages[0],mb=(d.map.terms&&d.map.terms.mapbox)||{};P=proj(d.map);
+    $('#map',v).innerHTML=`<div class="mapwrap"><img alt="Hole ${n} satellite map" src="data:${esc(im.mimeType)};base64,${im.data}"><canvas width="${P.W}" height="${P.H}"></canvas></div>
+    <div class="attr">Tap the map for a distance to any spot. ${(mb.links||[]).map(l=>`<a target="_blank" rel="noopener" href="${safeUrl(l.url)}">${esc(l.text)}</a>`).join(' · ')||'© Mapbox © OpenStreetMap'} · ${esc(d.hole.attribution||'© OpenStreetMap contributors')}</div>`;
+    cv=$('#map canvas',v);ctx=cv.getContext('2d');
+    cv.onclick=e=>{const b=cv.getBoundingClientRect();target=P.toLL((e.clientX-b.left)/b.width*P.W,(e.clientY-b.top)/b.height*P.H);V.playLive()}}
+  const origin=()=>{if(pos&&distYd(pos,g.center)<900)return {p:pos,live:true};return {p:d.hole.tee,live:false}};
+  V.playLive=()=>{if(my!==token)return;const o=origin();
+    $('#yf',v).textContent=Math.round(distYd(o.p,g.front));$('#yc',v).textContent=Math.round(distYd(o.p,g.center));$('#yb',v).textContent=Math.round(distYd(o.p,g.back));
+    const s=$('#src',v);s.classList.toggle('live',o.live);$('span',s).textContent=o.live?`Live GPS · ±${Math.round((pos.accuracy||0)*YD)} yd`:(pos?'You are not on this hole. Showing yardage from the tee.':'Waiting for GPS. Showing yardage from the tee.');
+    const hz=hazardsFrom(o.p,d);$('#haz',v).innerHTML=hz.length?hz.map(z=>`<div class="haz"><span><i class="dot ${z.kind==='water'?'w':''}"></i>${z.kind==='water'?'Water':'Bunker'} ${z.side}${z.penalty?' ('+esc(z.penalty)+')':''}</span><b>${z.reach} <span class="mute small">to reach</span> · ${z.carry} <span class="mute small">to carry</span></b></div>`).join(''):'<span class="mute">None mapped ahead of you. Not every hazard is mapped, so trust your eyes.</span>';
+    if(ctx){ctx.clearRect(0,0,P.W,P.H);ctx.font='700 30px -apple-system,Helvetica,Arial';ctx.textAlign='center';ctx.lineWidth=6;
+      const lab=(t,x,y,c)=>{ctx.strokeStyle='rgba(0,0,0,.8)';ctx.strokeText(t,x,y);ctx.fillStyle=c||'#fff';ctx.fillText(t,x,y)};
+      let arcs=d.map.arcs;if(typeof arcs==='string')try{arcs=JSON.parse(arcs)}catch(e){arcs=[]}
+      for(const a of arcs||[])if(a.rightEnd)lab(a.yards+'',a.rightEnd.x+34,a.rightEnd.y+10,'#ffe9a8');
+      const dot=(q,c,rr)=>{const p=P.toPx(q);ctx.beginPath();ctx.arc(p.x,p.y,rr,0,7);ctx.fillStyle=c;ctx.fill();ctx.lineWidth=5;ctx.strokeStyle='#fff';ctx.stroke();return p};
+      let me=null;if(o.live)me=dot(pos,'#2b8cff',15);
+      if(target){const t=P.toPx(target),from=me||P.toPx(d.hole.tee),gc=P.toPx(g.center);
+        ctx.setLineDash([14,10]);ctx.lineWidth=5;ctx.strokeStyle='#fff';ctx.beginPath();ctx.moveTo(from.x,from.y);ctx.lineTo(t.x,t.y);ctx.lineTo(gc.x,gc.y);ctx.stroke();ctx.setLineDash([]);
+        dot(target,'#ff4f7b',13);ctx.font='800 40px -apple-system,Helvetica,Arial';ctx.lineWidth=8;
+        const a=Math.round(distYd(o.p,target)),b=Math.round(distYd(target,g.center)),ty=t.y<70?t.y+62:t.y-28,tx=Math.min(P.W-190,Math.max(190,t.x));
+        lab(a+' yd · '+b+' left',tx,ty)}}
+    // offer the next tee when the golfer walks onto it
+    const nx=r.holes[idx+1];if(pos&&!sim&&nx&&H[nx.number]&&distYd(pos,H[nx.number].hole.tee)<35&&distYd(pos,g.center)>60&&(r.scores[n]||{}).g){r.cur=nx.number;save();toast('On to hole '+nx.number);render()}
+  };
+  V.playLive();
+  const nx=r.holes[idx+1];if(nx)loadHole(nx.number).catch(()=>{});
+  $('#pl',v).onclick=async()=>{const o=origin(),out=$('#plout',v);if(!(r.cov[n]||{}).elevation&&r.cov[n])return out.textContent='No elevation survey for this hole.';
+    out.innerHTML='<span class="spin"></span>';try{const a={courseId:r.courseId,hole:n,latitude:o.p.latitude,longitude:o.p.longitude};if(target){a.targetLatitude=target.latitude;a.targetLongitude=target.longitude}
+      const x=await api('get_plays_like',a);out.innerHTML=`<b style="color:var(--acc)">Plays like ${x.playsLikeYards}</b> to ${target?'your target':'center'} (${x.straightYards} actual, ${x.elevationChangeFt>0?'up':'down'} ${Math.abs(x.elevationChangeFt)} ft). Elevation only. <span class="tiny">${esc(x.elevationAttribution||'')}</span>`}
+    catch(e){out.textContent=e.message}};
+  $('#wind',v).onclick=async()=>{const out=$('#plout',v);out.innerHTML='<span class="spin"></span>';
+    try{const x=await api('get_hole_wind',{courseId:r.courseId,hole:n});const w=x.wind||x.now||x;out.innerHTML=`<b style="color:var(--acc)">${esc(x.label||w.label||'Wind')}</b>${w.speedMph!=null?' · '+esc(w.speedMph)+' mph':''}${x.playsLikeYards!=null?' · plays like '+esc(x.playsLikeYards):''} <span class="tiny">Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noopener" style="color:inherit">Open-Meteo.com</a>. A forecast, not a measurement.</span>`}
+    catch(e){if(e.code==='feature_unavailable'){S.noWind=true;save();$('#wind',v).hidden=true;out.textContent='Wind is in private beta at GolfKit and is not turned on for this key yet.'}else out.textContent=e.message}};
+};
+const rel=d=>d===0?'Par':d===-1?'Birdie':d===-2?'Eagle':d===1?'Bogey':d===2?'Double':d>0?'+'+d:d+'';
+
+/* ---------- GREEN: 3D model + putt read ---------- */
+const G={};
+V.green=async v=>{
+  const r=S.round,my=token;
+  if(!r){v.innerHTML='<h1>Green</h1><div class="card"><p>Start a round on the Play tab to load a green in 3D and read putts.</p></div>';return}
+  const n=r.cur,key=r.courseId+':'+n;
+  if(!G[key]){
+    if(r.cov[n]&&!r.cov[n].green3d){v.innerHTML=`<h1>Hole ${n} green</h1><div class="card"><p>No lidar survey of this green yet, so there is no 3D model or putt read here.</p></div>`;return}
+    v.innerHTML=`<h1>Hole ${n} green</h1><p class="mute"><span class="spin"></span>Loading the lidar survey</p>`;
+    try{const a={courseId:r.courseId,hole:n};const [g3,sl,d]=await Promise.all([api('get_green_3d',a,{cache:1}),api('get_green_slope',a,{cache:1}).catch(()=>null),loadHole(n).catch(()=>null)]);
+      G[key]=model(g3,sl,d)}
+    catch(e){if(my===token)fail(v,e);return}
+    if(my!==token)return;
+  }
+  const m=G[key],sl=m.slope;
+  v.innerHTML=`<div class="row"><h1 class="grow">Hole ${n} green</h1><button class="sm ghost" id="bk">‹ Hole</button></div>
+  <canvas id="g3d"></canvas>
+  <div class="legend"></div><div class="row tiny mute"><span class="grow">Low</span><span>${m.relief} of fall across the green</span><span class="grow" style="text-align:right">High</span></div>
+  <div class="row" style="margin-top:10px"><button class="grow sm sel" id="mb">Place ball</button><button class="grow sm" id="mp">Place pin</button><button class="grow sm" id="gps">Ball = me</button></div>
+  <div class="row" style="margin-top:8px"><span class="tiny mute" style="width:52px">TILT</span><input type="range" id="tilt" min="12" max="90" value="${m.pitch}" style="min-height:30px;padding:0"></div>
+  <div class="row"><span class="tiny mute" style="width:52px">RELIEF</span><input type="range" id="ex" min="1" max="12" value="${m.exag}" style="min-height:30px;padding:0"></div>
+  <button class="pri" id="read" style="width:100%;margin-top:10px">Read this putt</button>
+  <div id="out"></div>
+  ${sl?`<h2>How this green sits</h2><div class="card">
+    <div class="kv"><span>Overall tilt</span><span>${esc(sl.overallSlopePercent)}%, falls toward the ${esc((sl.fallLine||{}).fallsToward||'?')} (${esc((sl.fallLine||{}).compass||'')})</span></div>
+    <div class="kv"><span>Typical local slope</span><span>${esc((sl.localSlopePercent||{}).mean)}% (steepest ${esc((sl.localSlopePercent||{}).max)}%)</span></div>
+    <div class="kv"><span>Pinnable area</span><span>${esc(sl.pinnableSharePercent)}% of the green</span></div>
+    <div class="kv"><span>Tiers</span><span>${sl.tierLikely?'Likely tiered':'No clear tier'}</span></div>
+    <div class="kv"><span>Size</span><span>${esc(sl.areaSqYards)} sq yd</span></div></div>`:''}
+  <p class="attr">Drag to spin the green. Arrows point downhill. The view starts looking from the fairway. ${esc(m.attr)}. Survey surface only: no grain, moisture or today's exact cup.</p>`;
+  $('#bk',v).onclick=()=>go('play');
+  const cv=$('#g3d',v);let mode='ball';
+  const setMode=x=>{mode=x;$('#mb',v).classList.toggle('sel',x==='ball');$('#mp',v).classList.toggle('sel',x==='pin')};
+  $('#mb',v).onclick=()=>setMode('ball');$('#mp',v).onclick=()=>setMode('pin');
+  const redraw=()=>draw3d(cv,m);
+  $('#tilt',v).oninput=e=>{m.pitch=+e.target.value;redraw()};$('#ex',v).oninput=e=>{m.exag=+e.target.value;redraw()};
+  $('#gps',v).onclick=()=>{if(!pos)return toast('No GPS fix yet.');const c=m.fromLL(pos);if(!c)return toast('You are not on this green yet.');m.ball=c;m.read=null;redraw()};
+  let down=null,moved=false;
+  cv.onpointerdown=e=>{down={x:e.clientX,y:e.clientY,yaw:m.yaw};moved=false;cv.setPointerCapture(e.pointerId)};
+  cv.onpointermove=e=>{if(!down)return;const dx=e.clientX-down.x;if(Math.abs(dx)>6||Math.abs(e.clientY-down.y)>6)moved=true;if(moved){m.yaw=down.yaw-dx*0.012;redraw()}};
+  cv.onpointerup=e=>{if(down&&!moved){const b=cv.getBoundingClientRect(),c=m.pick((e.clientX-b.left)*cv.width/b.width,(e.clientY-b.top)*cv.height/b.height);
+      if(c){m[mode]=c;m.read=null;if(mode==='ball'&&!m.pin)setMode('pin');redraw()}else toast('Tap on the putting surface.')}down=null};
+  $('#read',v).onclick=async()=>{const out=$('#out',v);if(!m.ball||!m.pin)return toast('Tap the green to place the ball, then the pin.');
+    out.innerHTML='<p class="mute"><span class="spin"></span>Reading the putt</p>';
+    try{const b=m.toLL(m.ball),p=m.toLL(m.pin);const x=await api('get_putt_read',{courseId:r.courseId,hole:n,ballLatitude:b.latitude,ballLongitude:b.longitude,pinLatitude:p.latitude,pinLongitude:p.longitude,stimp:+S.stimp||10});
+      m.read=x;redraw();const a=x.aim||{},side=(a.side||'').includes('left')?'left':(a.side||'').includes('right')?'right':'';
+      out.innerHTML=`<div class="card"><div class="big">${a.offsetInches?`Aim ${esc(a.offsetInches)} in ${side}`:'Aim straight'}</div>
+      <p class="read">${a.offsetCups?`<b>${esc(a.offsetCups)} cups</b> outside the hole. `:''}<b>${esc(x.distanceFt)} ft</b>, ${esc(x.slope||'flat')}${x.elevationChangeFt?` ${Math.abs(x.elevationChangeFt)} ft`:''}${x.breakToward&&a.offsetInches?`, breaks <b>${esc(x.breakToward)}</b>`:''}.</p>
+      <div class="kv"><span>Expected putts from here</span><span>${esc(x.expectedPutts)}</span></div>
+      <div class="kv"><span>Grade along the line</span><span>${esc(x.gradePercent)}%</span></div>
+      <div class="kv"><span>Side slope (near the hole)</span><span>${esc(x.sideSlopePercent)}% (${esc(x.sideSlopeNearHolePercent)}%)</span></div>
+      <div class="kv"><span>Green speed used</span><span>Stimp ${esc(x.stimp)}</span></div>
+      <div class="kv"><span>Confidence</span><span>${esc(a.confidence||'')}</span></div>
+      <p class="tiny mute">${esc(x.limitations||'')}</p></div>`}
+    catch(e){out.innerHTML=`<p class="err">${esc(e.message)}</p>`}};
+  requestAnimationFrame(redraw);
+};
+function model(g3,sl,d){
+  const gr=g3.grid,rows=gr.rows,cols=gr.columns;let hc=gr.heightsCm,mask=gr.greenMask;
+  if(typeof hc==='string')hc=JSON.parse(hc);if(typeof mask==='string')mask=JSON.parse(mask);
+  const cE=gr.cellSizeM.east,cN=gr.cellSizeM.north,k=gr.cornersLngLat;
+  const on=(r,c)=>mask[r]&&mask[r][c]==='1';
+  let lo=1e9,hi=-1e9;for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)if(on(r,c)){lo=Math.min(lo,hc[r][c]);hi=Math.max(hi,hc[r][c])}
+  if(lo>hi){lo=0;hi=1}
+  const toLL=p=>{const u=p.c/(cols-1),w=p.r/(rows-1);return {longitude:(k.nw[0]*(1-u)+k.ne[0]*u)*(1-w)+(k.sw[0]*(1-u)+k.se[0]*u)*w,latitude:(k.nw[1]*(1-u)+k.ne[1]*u)*(1-w)+(k.sw[1]*(1-u)+k.se[1]*u)*w}};
+  const fromLL=q=>{const ex=k.ne[0]-k.nw[0],ey=k.ne[1]-k.nw[1],sx=k.sw[0]-k.nw[0],sy=k.sw[1]-k.nw[1],px=q.longitude-k.nw[0],py=q.latitude-k.nw[1],det=ex*sy-ey*sx;
+    const u=(px*sy-py*sx)/det,w=(ex*py-ey*px)/det,c=Math.round(u*(cols-1)),r=Math.round(w*(rows-1));return r>=0&&r<rows&&c>=0&&c<cols&&on(r,c)?{r,c}:null};
+  let yaw=0;if(d&&d.hole){const cl=d.hole.centerline||[];const from=cl.length>1?cl[cl.length-2]:d.hole.tee;yaw=rad(bearing(from,d.hole.green.center))}
+  const m={rows,cols,hc,on,lo,hi,cE,cN,toLL,fromLL,yaw,pitch:48,exag:5,ball:null,pin:null,read:null,slope:sl,scr:null,
+    relief:g3.reliefOnGreenFt!=null?g3.reliefOnGreenFt+' ft':Math.round((hi-lo)/2.54)+' in',attr:g3.elevationAttribution||'Elevation: lidar survey'};
+  m.pick=(x,y)=>{if(!m.scr)return null;let best=null,bd=1e9;for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){if(!on(r,c))continue;const p=m.scr[r][c],dd=(p[0]-x)**2+(p[1]-y)**2;if(dd<bd){bd=dd;best={r,c}}}return bd<(m.cell*2.2)**2?best:null};
+  return m;
+}
+function ramp(t){const st=[[43,108,255],[34,199,169],[125,220,58],[255,210,58],[255,90,58]];t=Math.max(0,Math.min(1,t))*4;const i=Math.min(3,Math.floor(t)),f=t-i;return st[i].map((a,j)=>Math.round(a+(st[i+1][j]-a)*f))}
+function draw3d(cv,m){
+  const dpr=Math.min(2,window.devicePixelRatio||1),side=cv.clientWidth||360;cv.width=cv.height=Math.round(side*dpr);
+  const x=cv.getContext('2d'),W=cv.width,{rows,cols,hc,on,lo,hi}=m,th=m.yaw,ph=rad(m.pitch),ct=Math.cos(th),st=Math.sin(th),sp=Math.sin(ph),cp=Math.cos(ph);
+  const ext=Math.hypot(cols*m.cE,rows*m.cN),sc=W*0.94/ext,zs=m.exag/100;m.cell=sc*Math.max(m.cE,m.cN);
+  const P=(r,c,h)=>{const wx=(c-(cols-1)/2)*m.cE,wy=((rows-1)/2-r)*m.cN,xr=wx*ct-wy*st,yr=wx*st+wy*ct;return [W/2+sc*xr,W/2-sc*(yr*sp+(h-lo)*zs*cp)+sc*(hi-lo)*zs*cp*0.5,yr]};
+  const scr=[];for(let r=0;r<rows;r++){scr.push([]);for(let c=0;c<cols;c++)scr[r].push(P(r,c,hc[r][c]))}m.scr=scr;
+  const q=[];for(let r=0;r<rows-1;r++)for(let c=0;c<cols-1;c++){const g=on(r,c)||on(r+1,c)||on(r,c+1)||on(r+1,c+1);q.push([scr[r][c][2]+scr[r+1][c+1][2],r,c,g])}
+  q.sort((a,b)=>b[0]-a[0]);x.clearRect(0,0,W,W);x.lineJoin='round';
+  for(const [,r,c,g] of q){const a=scr[r][c],b=scr[r][c+1],d=scr[r+1][c+1],e=scr[r+1][c];
+    const hav=(hc[r][c]+hc[r][c+1]+hc[r+1][c]+hc[r+1][c+1])/4,gx=(hc[r][c+1]-hc[r][c])/(m.cE*100),gy=(hc[r][c]-hc[r+1][c])/(m.cN*100),sh=Math.max(.72,Math.min(1.22,1+(gx*-.7+gy*.7)*7));
+    let col;if(g){const k=ramp((hav-lo)/(hi-lo||1));col=`rgb(${k.map(v=>Math.min(255,Math.round(v*sh))).join(',')})`}else{const v=Math.round(34*sh);col=`rgb(${Math.round(v*.62)},${v+14},${Math.round(v*.8)})`}
+    x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.lineTo(d[0],d[1]);x.lineTo(e[0],e[1]);x.closePath();x.fillStyle=col;x.strokeStyle=col;x.lineWidth=1;x.fill();x.stroke()}
+  // downhill arrows
+  const stp=Math.max(2,Math.round(rows/14));x.strokeStyle='rgba(0,0,0,.62)';x.fillStyle='rgba(0,0,0,.62)';x.lineWidth=Math.max(1.5,W/330);
+  for(let r=stp;r<rows-stp;r+=stp)for(let c=stp;c<cols-stp;c+=stp){if(!on(r,c)||!on(r-1,c)||!on(r+1,c)||!on(r,c-1)||!on(r,c+1))continue;
+    const gx=(hc[r][c+1]-hc[r][c-1])/(2*m.cE*100),gy=(hc[r-1][c]-hc[r+1][c])/(2*m.cN*100),mag=Math.hypot(gx,gy);if(mag<.006)continue;
+    const L=Math.min(stp*.9,stp*(.35+mag*14)),dc=-gx/mag*L/2,dr=gy/mag*L/2;
+    const h=(rr,cc)=>{const r0=Math.max(0,Math.min(rows-1,Math.round(rr))),c0=Math.max(0,Math.min(cols-1,Math.round(cc)));return hc[r0][c0]};
+    const a=P(r-dr,c-dc,h(r-dr,c-dc)),b=P(r+dr,c+dc,h(r+dr,c+dc)),an=Math.atan2(b[1]-a[1],b[0]-a[0]),hd=Math.max(4,W/90);
+    x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke();x.beginPath();x.moveTo(b[0],b[1]);x.lineTo(b[0]-hd*Math.cos(an-.5),b[1]-hd*Math.sin(an-.5));x.lineTo(b[0]-hd*Math.cos(an+.5),b[1]-hd*Math.sin(an+.5));x.closePath();x.fill()}
+  const at=p=>scr[p.r][p.c];
+  if(m.ball&&m.pin){const a=at(m.ball),b=at(m.pin);x.lineWidth=W/170;
+    if(m.read&&m.read.aim&&m.read.aim.offsetInches){const px=m.toLL(m.pin),bl=m.toLL(m.ball),o=xy(px,bl),L=Math.hypot(o.x,o.y)||1,off=m.read.aim.offsetInches*.0254*((m.read.aim.side||'').includes('left')?1:-1);
+      const ax=o.x+(-o.y/L)*off,ay=o.y+(o.x/L)*off; // aim point, metres from ball (east,north)
+      const wb={x:(m.ball.c-(cols-1)/2)*m.cE,y:((rows-1)/2-m.ball.r)*m.cN},hp=hc[m.pin.r][m.pin.c];
+      const toS=(ex,ny,h)=>{const wx=wb.x+ex,wy=wb.y+ny,xr=wx*ct-wy*st,yr=wx*st+wy*ct;return [W/2+sc*xr,W/2-sc*(yr*sp+(h-lo)*zs*cp)+sc*(hi-lo)*zs*cp*0.5]};
+      const A=toS(ax,ay,hp);
+      x.setLineDash([W/60,W/80]);x.strokeStyle='rgba(255,255,255,.85)';x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(A[0],A[1]);x.stroke();x.setLineDash([]);
+      x.strokeStyle='#fff';x.lineWidth=W/120;x.beginPath();x.moveTo(a[0],a[1]);x.quadraticCurveTo((a[0]+A[0])/2+(A[0]-b[0])*.5,(a[1]+A[1])/2+(A[1]-b[1])*.5,b[0],b[1]);x.stroke();
+      x.beginPath();x.arc(A[0],A[1],W/75,0,7);x.strokeStyle='#fff';x.lineWidth=W/200;x.stroke();
+    }else{x.strokeStyle='rgba(255,255,255,.7)';x.setLineDash([W/60,W/80]);x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke();x.setLineDash([])}}
+  if(m.pin){const p=at(m.pin),hh=W/9;x.strokeStyle='#fff';x.lineWidth=W/170;x.beginPath();x.moveTo(p[0],p[1]);x.lineTo(p[0],p[1]-hh);x.stroke();x.fillStyle='#ff3b5c';x.beginPath();x.moveTo(p[0],p[1]-hh);x.lineTo(p[0]+hh*.42,p[1]-hh*.82);x.lineTo(p[0],p[1]-hh*.62);x.closePath();x.fill();x.fillStyle='#111';x.beginPath();x.ellipse(p[0],p[1],W/90,W/200,0,0,7);x.fill()}
+  if(m.ball){const p=at(m.ball);x.fillStyle='#fff';x.strokeStyle='#222';x.lineWidth=1.5;x.beginPath();x.arc(p[0],p[1]-W/150,W/85,0,7);x.fill();x.stroke()}
+}
+
+/* ---------- CARD ---------- */
+V.card=v=>{
+  const r=S.round;if(!r){v.innerHTML=`<h1>Scorecard</h1><div class="card"><p>No round in progress.</p></div>${S.history.length?'<h2>Recent rounds</h2>'+S.history.map(x=>`<div class="card"><b>${esc(x.name)}</b><div class="mute small">${esc(x.date)}${x.tee?' · '+esc(x.tee):''} · ${x.gross} gross · ${x.net} net${x.pts!=null?' · '+x.pts+' pts':''}${x.holes<x.total?' · thru '+x.holes:''}</div></div>`).join(''):''}`;return}
+  const t=totals(r),hs=r.hcp;
+  const row=h=>{const s=r.scores[h.number]||{},sr=h.strokesReceived||0,d=s.g?s.g-h.par:null;return `<tr data-h="${h.number}"><td><b>${h.number}</b></td><td>${h.par}</td><td>${h.yards||''}</td><td>${h.strokeIndex||''}${sr?'<sup>'+(sr>0?'•'.repeat(sr):'+')+'</sup>':''}</td><td class="${d==null?'':d<0?'u':d===1?'o':d>1?'oo':''}"><b>${s.g||''}</b></td><td>${s.p!=null?s.p:''}</td><td>${s.g?s.g-sr:''}</td>${hs?`<td>${s.g?Math.max(0,2+h.par+sr-s.g):''}</td>`:''}</tr>`};
+  const sub=(lab,hl)=>{let p=0,y=0,g=0,pu=0,nn=0,pt=0;for(const h of hl){p+=h.par;y+=h.yards||0;const s=r.scores[h.number];if(s&&s.g){g+=s.g;pu+=s.p||0;nn+=s.g-(h.strokesReceived||0);pt+=Math.max(0,2+h.par+(h.strokesReceived||0)-s.g)}}return `<tr class="tot"><td>${lab}</td><td>${p}</td><td>${y||''}</td><td></td><td>${g||''}</td><td>${pu||''}</td><td>${nn||''}</td>${hs?`<td>${g?pt:''}</td>`:''}</tr>`};
+  const f=r.holes.slice(0,9),b=r.holes.slice(9);
+  v.innerHTML=`<h1>Scorecard</h1><p class="mute">${esc(r.name)}${r.tee?' · '+esc(r.tee)+' tees':''}${hs?' · playing handicap '+esc(hs.playingHandicapDisplay||hs.playingHandicap):''}</p>
+  <div class="card row" style="text-align:center"><div class="grow"><div class="big">${t.gross||'–'}</div><div class="tiny mute">GROSS${t.holes?' ('+(t.gross-t.par>0?'+':'')+(t.gross-t.par)+')':''}</div></div><div class="grow"><div class="big">${t.holes?t.net:'–'}</div><div class="tiny mute">NET</div></div>${hs?`<div class="grow"><div class="big">${t.holes?t.pts:'–'}</div><div class="tiny mute">STABLEFORD</div></div>`:''}<div class="grow"><div class="big">${t.putts||'–'}</div><div class="tiny mute">PUTTS</div></div></div>
+  <table><tr><th>Hole</th><th>Par</th><th>Yds</th><th>SI</th><th>Score</th><th>Putts</th><th>Net</th>${hs?'<th>Pts</th>':''}</tr>${f.map(row).join('')}${sub('Out',f)}${b.length?b.map(row).join('')+sub('In',b)+sub('Tot',r.holes):''}</table>
+  <p class="tiny mute">Tap a hole to go to it. Dots mark holes where you get a stroke.${S.hcp===''?' Add a Handicap Index in More → Settings for net scores and Stableford points.':''}</p>
+  <div class="row"><button class="grow" id="share">Share round</button><button class="grow pri" id="fin">Finish round</button></div>`;
+  v.onclick=e=>{const tr=e.target.closest('tr[data-h]');if(tr){r.cur=+tr.dataset.h;save();go('play')}};
+  $('#fin',v).onclick=async()=>{if(await ask('<b>Finish and save this round?</b>','Finish'))endRound()};
+  $('#share',v).onclick=()=>{const txt=`${r.name}${r.tee?' ('+r.tee+')':''}: ${t.gross} gross${t.holes<r.holes.length?' thru '+t.holes:''}, ${t.net} net${hs?', '+t.pts+' pts':''}, ${t.putts} putts.`;
+    if(navigator.share)navigator.share({text:txt}).catch(()=>{});else navigator.clipboard.writeText(txt).then(()=>toast('Copied'),()=>toast(txt,6000))};
+};
+
+/* ---------- SWING ---------- */
+const HIDE=/^(terms|usage|agentGuidance|jobId|next|dataUse|notes?|method|license.*|.*LicenseUrl|providerRecorded)$/;
+function gen(o,depth=0){
+  if(o==null||o==='')return'';
+  if(typeof o!=='object')return esc(o);
+  if(Array.isArray(o)){if(!o.length)return'';if(o.every(x=>typeof x!=='object'))return esc(o.join(', '));return o.map(x=>`<div class="item">${gen(x,depth+1)}</div>`).join('')}
+  if(typeof o.data==='string'&&/^image\//.test(o.mimeType||''))return `<figure style="margin:0"><img alt="${esc(o.label||'')}" src="data:${esc(o.mimeType)};base64,${o.data}"><figcaption class="tiny mute">${esc(o.label||o.phase||'')}</figcaption></figure>`;
+  let out='';const nice=k=>k.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/_/g,' ').replace(/^./,c=>c.toUpperCase());
+  for(const [k,val] of Object.entries(o)){if(HIDE.test(k)||val==null||val==='')continue;
+    if(typeof val==='object'){const inner=gen(val,depth+1);if(inner)out+=`<h4>${esc(nice(k))}</h4>${inner}`}
+    else if(String(val).length>70)out+=`<p><span class="mute small">${esc(nice(k))}</span><br>${esc(val)}</p>`;
+    else out+=`<div class="kv"><span>${esc(nice(k))}</span><span>${esc(val)}</span></div>`}
+  return out;
+}
+V.swing=v=>{
+  v.innerHTML=`<h1>Swing coach</h1><p class="mute">Film one swing, get a 3D analysis, a score, your biggest faults and drills. About 6 cents a swing.</p>
+  <div class="card">
+    <label>Mode</label><div class="row"><button class="grow sm sel" id="mA">Swing analysis</button><button class="grow sm" id="mT">Ball tracer</button></div>
+    <div id="opts"><div class="row"><div class="grow"><label>Camera</label><select id="view2"><option value="down_the_line">Down the line</option><option value="face_on">Face on</option></select></div><div class="grow"><label>Hand</label><select id="hand"><option value="right">Right</option><option value="left">Left</option></select></div></div>
+    <label>Club</label><select id="club">${['driver','3w','5w','hybrid','4i','5i','6i','7i','8i','9i','pw','gw','sw','lw'].map(c=>`<option ${c==='7i'?'selected':''}>${c}</option>`).join('')}</select></div>
+    <label>Video (one swing, 3 to 10 seconds, whole body in frame)</label><input type="file" id="file" accept="video/mp4,video/quicktime,video/webm">
+    <label class="row" style="text-transform:none;font-size:13px;letter-spacing:0;gap:10px;align-items:flex-start"><input type="checkbox" id="ok" style="width:22px;min-height:22px;flex:none;margin-top:2px"><span>I agree that GolfKit (Grassy) keeps this video and its results and may use them to improve its models. I can delete it afterward.</span></label>
+    <button class="pri" id="go2" style="width:100%;margin-top:10px">Analyze</button><div id="st" class="small mute" style="margin-top:8px"></div></div>
+  <div id="res2"></div>
+  ${S.swings.length?`<h2>Past swings</h2><div class="list">${S.swings.map((s,i)=>`<button data-j="${i}"><b>${esc(s.kind==='tracer'?'Ball tracer':'Swing')} · ${esc(s.club||'')}</b><span class="mute small">${esc(s.date)}${s.score!=null?' · score '+esc(s.score):''}</span></button>`).join('')}</div>`:''}
+  <p class="tiny mute">Tips: prop the phone still, hip height, 10 to 15 feet away. Down the line means behind you looking at the target. Putting strokes are not analyzed.</p>`;
+  let mode='swing';const st=$('#st',v),res=$('#res2',v);
+  const setM=m=>{mode=m;$('#mA',v).classList.toggle('sel',m==='swing');$('#mT',v).classList.toggle('sel',m==='tracer');$('#opts',v).hidden=m==='tracer'};
+  $('#mA',v).onclick=()=>setM('swing');$('#mT',v).onclick=()=>setM('tracer');
+  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+  async function show(job){
+    res.innerHTML='<p class="mute"><span class="spin"></span>Loading results</p>';
+    if(job.kind==='tracer'){try{const t=await api('get_shot_tracer',{jobId:job.jobId});res.innerHTML=`<div class="card gen"><h2 style="margin-top:0">Ball flight</h2>${gen(t)}</div>`}catch(e){res.innerHTML=`<p class="err">${esc(e.message)}</p>`}return}
+    const [sc,fi,co,fr]=await Promise.allSettled(['get_swing_score','get_swing_findings','get_swing_coaching','get_swing_frames'].map(t=>api(t,{jobId:job.jobId})));
+    const val=x=>x.status==='fulfilled'?x.value:null,s=val(sc);
+    if(!s&&!val(fi)){res.innerHTML=`<p class="err">${esc((sc.reason||{}).message||'Results are not ready.')}</p>`;return}
+    const score=s&&(s.swingScore??s.score??(s.result&&s.result.score));if(score!=null&&typeof score!=='object'){job.score=score;save()}
+    res.innerHTML=`<div class="card gen">${score!=null&&typeof score!=='object'?`<div class="big">${esc(score)}${s.grade?' · '+esc(s.grade):''}</div><div class="tiny mute">SWING SCORE</div>`:''}
+      ${val(co)?'<h2>Coaching</h2>'+gen(val(co)):''}${val(fi)?'<h2>Findings</h2>'+gen(val(fi)):''}${s?'<h2>Score breakdown</h2>'+gen(s):''}${val(fr)?'<h2>Key frames</h2>'+gen(val(fr)):''}
+      <button class="ghost sm" id="del" style="margin-top:12px">Delete this swing from GolfKit</button></div>`;
+    $('#del',res).onclick=async()=>{if(!await ask('<b>Delete this video and its results?</b>','Delete'))return;try{await api('delete_swing_analysis',{jobId:job.jobId});S.swings=S.swings.filter(x=>x.jobId!==job.jobId);save();render();toast('Deleted')}catch(e){toast(e.message)}};
+  }
+  v.onclick=e=>{const b=e.target.closest('button[data-j]');if(b)show(S.swings[+b.dataset.j])};
+  $('#go2',v).onclick=async()=>{
+    const f=$('#file',v).files[0];if(!f)return toast('Choose a video first.');if(!$('#ok',v).checked)return toast('Tick the consent box first.');
+    const ct=['video/mp4','video/quicktime','video/webm'].includes(f.type)?f.type:'video/mp4',btn=$('#go2',v);btn.disabled=true;let jobId=null;
+    try{
+      st.innerHTML='<span class="spin"></span>Starting';
+      const a=mode==='tracer'?{contentType:ct,sizeBytes:f.size}:{contentType:ct,sizeBytes:f.size,view:$('#view2',v).value,handedness:$('#hand',v).value,club:$('#club',v).value};
+      const j=await api(mode==='tracer'?'start_shot_tracer':'start_swing_analysis',a);jobId=j.jobId;
+      st.innerHTML='<span class="spin"></span>Uploading video';
+      let up;
+      if(CFG.mode==='server')up=await fetch('api/upload',{method:'PUT',headers:{'X-Access-Code':S.code,'X-Upload-Url':j.upload.url,'X-Upload-Headers':JSON.stringify(j.upload.headers||{}),'Content-Type':ct},body:f});
+      else try{up=await fetch(j.upload.url,{method:j.upload.method||'PUT',headers:j.upload.headers||{},body:f})}catch(e){throw new Error('Video upload is blocked from a browser-only install. Swing analysis needs the hosted version of this app (server.js). See the guide.')}
+      if(!up.ok)throw new Error('Upload failed ('+up.status+').');
+      const job={jobId,kind:mode,club:mode==='tracer'?'':a.club,date:new Date().toLocaleString()};S.swings.unshift(job);S.swings=S.swings.slice(0,25);save();
+      if(mode==='tracer'){for(let i=0;i<40;i++){st.innerHTML='<span class="spin"></span>Tracing the ball';try{const t=await api('get_shot_tracer',{jobId});if(!t.status||/ready|done|complete|traced/i.test(t.status))break;if(/fail|untracked|error/i.test(t.status))break}catch(e){if(e.status!==409)throw e}await sleep(4000)}}
+      else for(let i=0;i<60;i++){const s=await api('get_swing_status',{jobId});const stt=String(s.status||'');st.innerHTML='<span class="spin"></span>Analyzing: '+esc(stt.replace(/_/g,' '));
+        if(/^(ready|complete|completed|done|succeeded)$/i.test(stt))break;if(/fail|reject|error|cancel|unanalyz|no_swing/i.test(stt))throw new Error(s.message||s.reason||('Analysis ended: '+stt));await sleep(3000)}
+      st.textContent='';await show(job);
+    }catch(e){st.innerHTML=`<span class="err">${esc(e.message)}</span>`;if(jobId&&!S.swings.some(x=>x.jobId===jobId))api('delete_swing_analysis',{jobId}).catch(()=>{})}
+    btn.disabled=false;
+  };
+};
+
+/* ---------- MORE ---------- */
+V.more=v=>{
+  const direct=CFG.mode==='direct',by=Object.entries(S.spend.by).sort((a,b)=>b[1]-a[1]);
+  v.innerHTML=`<h1>More</h1>
+  <h2>Your game</h2><div class="card">
+    <div class="row"><div class="grow"><label>Handicap Index</label><input id="hcp" inputmode="decimal" placeholder="e.g. 14.2" value="${esc(S.hcp)}"></div><div class="grow"><label>Driver carry (yd)</label><input id="drv" inputmode="numeric" placeholder="e.g. 240" value="${esc(S.driver)}"></div></div>
+    <div class="row"><div class="grow"><label>Tees</label><select id="gen"><option value="M" ${S.gender==='M'?'selected':''}>Men's</option><option value="F" ${S.gender==='F'?'selected':''}>Women's</option></select></div><div class="grow"><label>Green speed (Stimp)</label><input id="stimp" inputmode="decimal" value="${esc(S.stimp)}"></div></div>
+    <p class="tiny mute">Handicap applies from your next round. Stimp 8 to 9 is a slow muni, 10 is average, 11 to 12 is fast.</p></div>
+  <h2>Spend</h2><div class="card">
+    <div class="kv"><span>Balance</span><span><b id="bal">${S.balance!=null?money(S.balance):'–'}</b></span></div>
+    <div class="kv"><span>Spent today</span><span>${money(S.spend.total)}</span></div>
+    ${by.map(([k,m])=>`<div class="kv tiny"><span>${esc(k)}</span><span>${money(m)}</span></div>`).join('')}
+    <button class="sm" id="refresh" style="margin-top:8px">Refresh balance</button>${direct?' <a class="btn sm" style="margin-top:8px" target="_blank" rel="noopener" href="https://golfkit.dev/app">Add credit</a>':''}</div>
+  ${direct?`<h2>GolfKit key</h2><div class="card"><label>API key (stays on this phone)</label><input id="key" type="password" autocomplete="off" autocapitalize="off" placeholder="gk_live_…" value="${esc(S.key)}">
+    <p class="tiny mute">Get one at golfkit.dev/app. It is only ever sent to api.golfkit.dev.</p></div>
+  <h2>Share with testers</h2><div class="card"><p class="small">Best: send the plain link and each tester adds their own free key.</p>
+    <div class="row"><button class="grow sm" id="sh1">Copy app link</button><button class="grow sm" id="sh2">Copy link with my key</button></div></div>`:''}
+  <h2>App</h2><div class="card"><button class="sm" id="clr">Clear cached course data</button> <button class="sm" id="rst">Reset app</button>
+    <p class="tiny mute" style="margin-top:10px">Golf data by GolfKit (Grassy). Hole geometry © OpenStreetMap contributors (ODbL). Maps © Mapbox © OpenStreetMap. Elevation: U.S. Geological Survey 3D Elevation Program and other national lidar surveys. Wind: Open-Meteo.com. Course data is cached on this phone for at most 24 hours. GPS yardages are estimates; not for tournament use where devices are restricted.</p></div>`;
+  const bind=(id,k)=>$(id,v).onchange=e=>{S[k]=e.target.value.trim();save()};
+  bind('#hcp','hcp');bind('#drv','driver');bind('#gen','gender');bind('#stimp','stimp');
+  if(direct){$('#key',v).onchange=e=>{S.key=e.target.value.trim();save();toast(S.key?'Key saved on this phone':'Key removed')};
+    const base=location.origin+location.pathname;const copy=t=>navigator.clipboard.writeText(t).then(()=>toast('Link copied'),()=>toast(t,8000));
+    $('#sh1',v).onclick=()=>copy(base);
+    $('#sh2',v).onclick=async()=>{if(!S.key)return toast('No key saved.');if(await ask('<b>Share a link that contains your key?</b><p class="small mute">Anyone who gets this link can spend your GolfKit balance until you delete the key. Only send it to people you trust, and keep the balance small.</p>','Copy link'))copy(base+'#k='+S.key)}}
+  $('#refresh',v).onclick=async()=>{try{await api('get_balance');$('#bal',v).textContent=money(S.balance)}catch(e){toast(e.message)}};
+  $('#clr',v).onclick=async()=>{await cclear();for(const k in H)delete H[k];for(const k in G)delete G[k];toast('Cache cleared')};
+  $('#rst',v).onclick=async()=>{if(await ask('<b>Reset the app?</b><p class="small mute">Removes your key, settings, rounds and cache from this phone.</p>','Reset')){localStorage.removeItem('ph.state');await cclear();location.reload()}};
+};
+
+/* ---------- boot ---------- */
+(async()=>{
+  const hk=location.hash.match(/^#k=(gk_[A-Za-z0-9_]+)$/);if(hk){S.key=hk[1];save();history.replaceState(null,'',location.pathname+location.search)}
+  try{const r=await fetch('api/config',{cache:'no-store'});if(r.ok&&/json/.test(r.headers.get('content-type')||'')){const c=await r.json();if(c&&c.pinhigh){CFG={mode:'server',codeRequired:!!c.codeRequired}}}}catch(e){}
+  if(S.round&&Date.now()-S.round.started>DAY)endRound();
+  cprune();nav();if(S.round)startGPS();render();
+  if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+</script>
+</body>
+</html>
