@@ -779,13 +779,16 @@ V.swing=v=>{
     <label>Whose is it?</label><select id="who">${people.map(n=>`<option>${esc(n)}</option>`).join('')}</select>
     <div id="opts"><div class="row"><div class="grow"><label>Camera</label><select id="view2"><option value="down_the_line">Down the line</option><option value="face_on">Face on</option></select></div><div class="grow"><label>Hand</label><select id="hand"><option value="right">Right</option><option value="left">Left</option></select></div></div>
     <label>Club</label><select id="club">${['driver','3w','5w','hybrid','4i','5i','6i','7i','8i','9i','pw','gw','sw','lw'].map(c=>`<option ${c==='7i'?'selected':''}>${c}</option>`).join('')}</select></div>
-    <label>Video (one swing, 3 to 10 seconds, whole body in frame)</label><input type="file" id="file" accept="video/mp4,video/quicktime,video/webm">
+    <input type="file" id="cam" accept="video/*" capture="environment" hidden>
     <label class="row" style="text-transform:none;font-size:13px;letter-spacing:0;gap:10px;align-items:flex-start"><input type="checkbox" id="ok" style="width:22px;min-height:22px;flex:none;margin-top:2px"><span>The person in this video agrees that GolfKit (Grassy) keeps it and its results and may use them to improve its models. If they are under 18, a parent has said OK. It can be deleted afterward.</span></label>
-    <button class="pri" id="go2" style="width:100%;margin-top:10px">Analyze</button><div id="st" class="small mute" style="margin-top:8px"></div></div>
+    <button class="pri" id="film" style="width:100%;margin-top:12px">● Film it now</button><p class="tiny mute" style="text-align:center;margin:10px 0 0">One swing, 3 to 10 seconds, whole body in frame. It sends itself when you stop recording.</p>
+    <details style="margin-top:8px"><summary class="small">Use a saved video instead</summary><input type="file" id="file" accept="video/mp4,video/quicktime,video/webm" style="margin-top:8px"><button id="go2" style="width:100%;margin-top:8px">Analyze saved video</button></details><div id="st" class="small mute" style="margin-top:8px"></div></div>
   <div id="res2"></div>
   ${S.swings.length?`<div class="row"><h2 class="grow">Clips</h2>${S.swings.length>1?'<button class="sm" id="cmp">Compare two</button>':''}</div><p class="small mute" id="cmpmsg" hidden>Pick two clips of the same kind.</p><div class="list">${S.swings.map((s,i)=>`<button data-j="${i}"><b>${label(s)}</b><span class="mute small">${esc(s.date)}${s.hole?' · hole '+s.hole:''}${s.course?' · '+esc(s.course):''}${s.score!=null?' · score '+esc(s.score):''}</span></button>`).join('')}</div>`:''}
   <p class="tiny mute">Tips: prop the phone still, hip height, 10 to 15 feet away. Down the line means behind you looking at the target. For a battle, film both players from the same spot. Putting strokes are not analyzed.</p>`;
-  let mode='swing',cmp=false,first=null;const st=$('#st',v),res=$('#res2',v);
+  let mode='swing',cmp=false,first=null,camFile=null;
+  $('#film',v).onclick=()=>{if(!$('#ok',v).checked)return toast('Tick the consent box first.');$('#cam',v).value='';$('#cam',v).click()};
+  $('#cam',v).onchange=e=>{const f=e.target.files[0];if(f){camFile=f;$('#go2',v).onclick()}};const st=$('#st',v),res=$('#res2',v);
   const setM=m=>{mode=m;$('#mA',v).classList.toggle('sel',m==='swing');$('#mT',v).classList.toggle('sel',m==='tracer');$('#opts',v).hidden=m==='tracer'};
   $('#mA',v).onclick=()=>setM('swing');$('#mT',v).onclick=()=>setM('tracer');
   const sleep=ms=>new Promise(r=>setTimeout(r,ms)),up=()=>res.scrollIntoView({behavior:'smooth',block:'start'});
@@ -829,8 +832,8 @@ V.swing=v=>{
     if(!cmp)return show(s);if(!first){first=s;b.classList.add('sel');return}if(first===s)return;b.classList.add('sel');compare(first,s);first=null;setTimeout(()=>v.querySelectorAll('button[data-j]').forEach(x=>x.classList.remove('sel')),600)};
   if(openSwing){const s=S.swings.find(x=>x.jobId===openSwing);openSwing=null;if(s)show(s)}
   $('#go2',v).onclick=async()=>{
-    const f=$('#file',v).files[0];if(!f)return toast('Choose a video first.');if(!$('#ok',v).checked)return toast('Tick the consent box first.');
-    const ct=['video/mp4','video/quicktime','video/webm'].includes(f.type)?f.type:'video/mp4',btn=$('#go2',v);btn.disabled=true;let jobId=null;
+    const f=camFile||$('#file',v).files[0];camFile=null;if(!f)return toast('Choose a video first.');if(!$('#ok',v).checked)return toast('Tick the consent box first.');
+    const ct=['video/mp4','video/quicktime','video/webm'].includes(f.type)?f.type:'video/mp4',btn=$('#go2',v),fb=$('#film',v);btn.disabled=fb.disabled=true;let jobId=null;
     try{
       st.innerHTML='<span class="spin"></span>Starting';
       const a=mode==='tracer'?{contentType:ct,sizeBytes:f.size}:{contentType:ct,sizeBytes:f.size,view:$('#view2',v).value,handedness:$('#hand',v).value,club:$('#club',v).value};
@@ -847,7 +850,7 @@ V.swing=v=>{
       st.textContent='';if(who===myName()){S.xp=(S.xp||0)+25;if(!S.badges.swing_lab){S.badges.swing_lab=Date.now();toast('Badge unlocked: Lab Rat. +25 XP')}save()}
       await show(job);
     }catch(e){st.innerHTML=`<span class="err">${esc(e.message)}</span>`;if(jobId&&!S.swings.some(x=>x.jobId===jobId))api('delete_swing_analysis',{jobId}).catch(()=>{})}
-    btn.disabled=false;
+    btn.disabled=fb.disabled=false;
   };
 };
 
