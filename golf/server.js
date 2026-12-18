@@ -54,7 +54,7 @@ function body(req, limit) {
   });
 }
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.pdf': 'application/pdf' };
-const STATIC = new Set(['index.html', 'sw.js', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png', 'guide.html']);
+const STATIC = new Set(['index.html', 'sw.js', 'shot-tracer.js', 'Pin-High-Guide.pdf', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png', 'guide.html']);
 
 http.createServer(async (req, res) => {
   try {

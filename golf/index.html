@@ -201,6 +201,7 @@ body{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg
 <nav id="tabs"></nav>
 <div id="toast"></div>
 <dialog id="dlg"></dialog>
+<script src="shot-tracer.js"></script>
 <script>
 'use strict';
 /* ============ Pin High: a pocket caddie on the GolfKit API ============
@@ -822,6 +823,7 @@ const BDROWS=[
 function fixFirst(m){if(!m)return'';const R=BDROWS.map(r=>({n:r[0],c:r[2](m),w:r[3](m)})),bad=R.find(r=>r.c==='r')||R.find(r=>r.c==='y');return bad?`${bad.n}: ${bad.w}`:'Clean swing. Film another and battle someone.'}
 
 /* drawing */
+const TRC=['green','red','blue','orange'];
 const BONES=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28],[27,31],[28,32],[15,19],[16,20]];
 function lmAt(A,t){const F=A.F;if(!F.length)return null;let lo=0,hi=F.length-1;if(t<=F[0].t)return F[0].p;if(t>=F[hi].t)return F[hi].p;while(hi-lo>1){const m=(lo+hi)>>1;F[m].t<=t?lo=m:hi=m}
   const a=F[lo],b=F[hi];if(!a.p||!b.p)return a.p||b.p;const k=(t-a.t)/((b.t-a.t)||1);return a.p.map((q,i)=>[q[0]+(b.p[i][0]-q[0])*k,q[1]+(b.p[i][1]-q[1])*k,Math.min(q[2],b.p[i][2])])}
@@ -844,7 +846,8 @@ function drawBD(x,W,H,it,t,o,dpr){x.clearRect(0,0,W,H);const A=it.A,P=it.P,col=i
         x.fillStyle='#fff';for(const i of [0,11,12,13,14,15,16,23,24,25,26,27,28])if(v(i)){const p=C(L[i]);x.beginPath();x.arc(p[0],p[1],(i===0?5:3.5)*s,0,7);x.fill()}}}
     const ph=[['ADDRESS',P.a],['TOP',P.top],['IMPACT',P.imp],['FINISH',P.fin]].find(q=>Math.abs(A.F[q[1]].t-t)<.07);
     if(ph){const z=sm?.6:1;x.font=`900 ${20*z*s}px system-ui`;const w=x.measureText(ph[0]).width+24*z*s;x.fillStyle=col;x.beginPath();x.roundRect?x.roundRect(8*s,8*s,w,34*z*s,17*z*s):x.rect(8*s,8*s,w,34*z*s);x.fill();x.fillStyle='#0a0f0c';x.fillText(ph[0],8*s+12*z*s,8*s+24*z*s)}}
-  if(it.tr&&it.tr.length>1){const T=it.tr,timed=T.every(p=>p.t!=null),pts=timed?T.filter(p=>p.t<=t):T;if(pts.length>1){x.save();x.shadowColor=col;x.shadowBlur=18*s;x.strokeStyle=col;x.lineWidth=5*s;x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p.x*W,p.y*H):x.moveTo(p.x*W,p.y*H));x.stroke();x.restore();
+  if(it.drawing&&window.GolfKitShotTracer){GolfKitShotTracer.draw(x,it.drawing,{x:0,y:0,width:W,height:H},it.ht!=null?it.ht:t,{color:TRC[it.idx%4]})}
+  else if(it.tr&&it.tr.length>1){const T=it.tr,timed=T.every(p=>p.t!=null),pts=timed?T.filter(p=>p.t<=t):T;if(pts.length>1){x.save();x.shadowColor=col;x.shadowBlur=18*s;x.strokeStyle=col;x.lineWidth=5*s;x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p.x*W,p.y*H):x.moveTo(p.x*W,p.y*H));x.stroke();x.restore();
     const e=pts[pts.length-1];x.fillStyle='#fff';x.beginPath();x.arc(e.x*W,e.y*H,6*s,0,7);x.fill()}}
   for(const d of it.draw||[]){const a=[d.a[0]*W,d.a[1]*H],b=[d.b[0]*W,d.b[1]*H];x.save();x.strokeStyle='#ffe14a';x.lineWidth=3.5*s;x.shadowColor='#000';x.shadowBlur=4*s;x.beginPath();
     if(d.k==='circle'){x.arc(a[0],a[1],Math.hypot(b[0]-a[0],b[1]-a[1]),0,7)}else{x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1])}x.stroke();x.restore()}}
@@ -861,12 +864,13 @@ function bdPlayer(host,items){
   host.innerHTML=`<div class="bd"><div class="bdv${multi?' two':''}">${items.map((it,i)=>`<div class="bdw" data-i="${i}"><video playsinline muted preload="auto"></video><canvas></canvas>${multi?`<div class="bdtag" style="--pc:${it.col}">${esc(it.name)}</div>`:''}<div class="bdload" hidden></div></div>`).join('')}</div>
     <input type="range" class="bdr" min="0" max="1000" value="0" aria-label="Scrub">
     <div class="row bdc"><button class="sm" data-a="back" aria-label="Back one frame">◀︎</button><button class="pri grow" data-a="play">▶ Play</button><button class="sm" data-a="fwd" aria-label="Forward one frame">▶︎</button></div>
-    <div class="row bdchips"><span class="tiny mute">SPEED</span>${[[1,'1x'],[.5,'½'],[.25,'¼'],[.1,'Super slo']].map(([r,l])=>`<button class="jchip${r===.25?' on':''}" data-rate="${r}">${l}</button>`).join('')}</div>
+    <div class="row bdchips"><span class="tiny mute">SPEED</span>${[[1,'1x'],[.5,'½'],[.25,'¼'],[.1,'Super slo']].map(([r,l])=>`<button class="jchip${r===(items[0].job&&items[0].job.kind==='tracer'?1:.25)?' on':''}" data-rate="${r}">${l}</button>`).join('')}</div>
     <div class="row bdchips" data-ph hidden><span class="tiny mute">JUMP</span>${['Address','Top','Impact','Finish'].map((l,i)=>`<button class="jchip" data-ph="${i}">${l}</button>`).join('')}</div>
     <div class="row bdchips"${items[0].job&&items[0].job.kind==='tracer'?' hidden':''}><span class="tiny mute">SHOW</span>${[['skel','Skeleton'],['trail','Hand path'],['lines','Lines'],['box','Head box']].map(([k,l])=>`<button class="jchip on" data-o="${k}">${l}</button>`).join('')}</div>
     <div class="row bdchips"><span class="tiny mute">DRAW</span><button class="jchip" data-t="line">Line</button><button class="jchip" data-t="circle">Circle</button><button class="jchip" data-a="clear">Clear</button><button class="jchip" data-a="snap">📸 Save frame</button></div></div>`;
   const W=[...host.querySelectorAll('.bdw')],V=W.map(w=>w.querySelector('video')),Cv=W.map(w=>w.querySelector('canvas')),rng=host.querySelector('.bdr'),pb=host.querySelector('[data-a="play"]');
-  const o={skel:true,trail:true,lines:true,box:true};let rate=.25,tool=null,playing=false,drag=null,urls=[];
+  const o={skel:true,trail:true,lines:true,box:true},isTr=items[0].job&&items[0].job.kind==='tracer';let rate=isTr?1:.25,tool=null,playing=false,drag=null,urls=[];
+  items.forEach((it,i)=>{it.idx=i;it.hf=null;it.ht=null;V[i].addEventListener('ended',()=>{if(it.drawing&&it.drawing.holdUntilT>V[i].duration)it.hf=performance.now()});V[i].addEventListener('seeking',()=>{it.hf=null;it.ht=null});V[i].addEventListener('play',()=>{it.hf=null;it.ht=null});});
   items.forEach((it,i)=>{it.draw=it.draw||[];const u=URL.createObjectURL(it.blob);urls.push(u);V[i].src=u;V[i].muted=true;V[i].onloadedmetadata=()=>{W[i].style.setProperty('--ar',(V[i].videoWidth||9)/(V[i].videoHeight||16));fit()}});
   const knots=it=>{const d=it.v.duration||it.A?.dur||1;if(multi&&it.P&&items.every(x=>x.P)){const k=[0,...[it.P.a,it.P.top,it.P.imp,it.P.fin].map(i=>it.A.F[i].t),d];for(let i=1;i<k.length;i++)if(k[i]<=k[i-1])k[i]=k[i-1]+.01;return k}return[0,d]};
   items.forEach((it,i)=>it.v=V[i]);
@@ -896,12 +900,13 @@ function bdPlayer(host,items){
   let lastSync=0;
   function loop(ts){if(!host.isConnected){urls.forEach(u=>URL.revokeObjectURL(u));removeEventListener('resize',fit);V.forEach(v=>{v.pause();v.removeAttribute('src')});return}
     const k=K();if(playing&&multi&&ts-lastSync>120&&k[0].length>2){lastSync=ts;const u=toU(V[0].currentTime,k[0]);const s=Math.min(k[0].length-2,Math.floor(u));for(let i=1;i<V.length;i++){const want=toT(u,k[i]),seg0=k[0][s+1]-k[0][s],seg1=k[i][s+1]-k[i][s];V[i].playbackRate=Math.min(4,Math.max(.0625,rate*seg1/(seg0||1)));if(Math.abs(V[i].currentTime-want)>.15)V[i].currentTime=want}}
-    if(playing&&V[0].ended)stop();
+    items.forEach((it,i)=>{if(it.hf!=null&&it.drawing){it.ht=Math.min(it.drawing.holdUntilT,V[i].duration+(performance.now()-it.hf)/1000*rate)}});
+    if(playing&&V.every(v=>v.ended)&&items.every(it=>it.hf==null||it.ht>=it.drawing.holdUntilT))stop();
     if(!playing&&!rng.matches(':active'))rng.value=Math.round(curU()/umax()*1000);else if(playing)rng.value=Math.round(curU()/umax()*1000);
     Cv.forEach((c,i)=>drawBD(c.getContext('2d'),c.width,c.height,items[i],V[i].currentTime,o,c.width/(W[i].getBoundingClientRect().width||c.width)));
     requestAnimationFrame(loop)}
   requestAnimationFrame(loop);
-  const api2={items,ready(){host.querySelector('[data-ph]').hidden=!items.every(it=>it.P);fit()},load(i,msg){const l=W[i].querySelector('.bdload');l.hidden=!msg;l.innerHTML=msg||''}};
+  const api2={items,play(){if(!playing)pb.click()},ready(){host.querySelector('[data-ph]').hidden=!items.every(it=>it.P);fit()},load(i,msg){const l=W[i].querySelector('.bdload');l.hidden=!msg;l.innerHTML=msg||''}};
   return api2}
 
 /* load a clip's video + pose, then fill the stat tiles */
@@ -934,6 +939,9 @@ function findPath(o,d=0){if(!o||typeof o!=='object'||d>6)return null;
   if(Array.isArray(o)&&o.length>=3){const pts=o.map(p=>Array.isArray(p)&&p.length>=2&&typeof p[0]==='number'&&typeof p[1]==='number'?{x:p[0],y:p[1]}:p&&typeof p==='object'&&typeof p.x==='number'&&typeof p.y==='number'?{x:p.x,y:p.y}:null);if(pts.every(Boolean))return pts}
   let best=null;for(const val of Object.values(o)){const p=findPath(val,d+1);if(p&&(!best||p.length>best.length))best=p}return best}
 function nums(o,pre='',out={},d=0){if(!o||typeof o!=='object'||Array.isArray(o)||d>2)return out;for(const [k,val] of Object.entries(o)){if(HIDE.test(k))continue;if(typeof val==='number')out[pre+k]=val;else nums(val,pre+k+' ',out,d+1)}return out}
+function trStats(t){const d=t&&t.drawing,L=d&&d.labels,n=nums(t),f=re=>{const k=Object.keys(n).find(k=>re.test(k));return k!=null?n[k]:null},o=[];
+  const car=L&&L.distance&&typeof L.distance.yards==='number'?L.distance.yards:f(/carry|yards/i),ap=L&&L.apex&&typeof L.apex.feet==='number'?L.apex.feet:f(/apex|height/i);
+  if(car!=null)o.push(['CARRY','~'+Math.round(car)+' yd']);if(ap!=null)o.push(['APEX','~'+Math.round(ap)+' ft']);return o}
 V.swing=v=>{
   const r=S.round,people=r?r.players.map(p=>p.name):[myName(),...S.crew],nice=k=>k.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/_/g,' ');
   const label=s=>`${esc(s.who||myName())} · ${s.kind==='tracer'?'Shot tracer':'Swing'}${s.club?' · '+esc(s.club):''}${s.vid?' · 🎥':''}`;
@@ -971,8 +979,12 @@ V.swing=v=>{
   async function gk(job,host,pl){
     if(!job.jobId){host.innerHTML=`<div class="card"><p class="small mute" style="margin:0">${job.kind==='tracer'?'':'Breakdown only. For a Swing Score, findings and drills from GolfKit, tick the GolfKit box before you film.'}</p>${delBtn(job)}</div>`;bindDel(job,host);return}
     host.innerHTML='<p class="mute"><span class="spin"></span>Loading GolfKit results</p>';
-    if(job.kind==='tracer'){try{const t=await api('get_shot_tracer',{jobId:job.jobId});const vv=pl&&pl.items[0].v,tp=tracePts(t,vv&&vv.videoWidth,vv&&vv.videoHeight);if(pl&&tp)pl.items[0].tr=tp;
-        host.innerHTML=`<div class="card gen"><h2 style="margin-top:0">${label(job)}</h2>${pl&&tp?'<p class="small" style="color:var(--acc)">Ball flight drawn on the video above. Hit play.</p>':''}${gen(t)}${delBtn(job)}</div>`;bindDel(job,host)}catch(e){host.innerHTML=`<p class="err">${esc(e.message)}</p>`}return}
+    if(job.kind==='tracer'){try{const t=await api('get_shot_tracer',{jobId:job.jobId});const d=t.drawing&&t.drawing.style?t.drawing:null,vv=pl&&pl.items[0].v,tp=d?null:tracePts(t,vv&&vv.videoWidth,vv&&vv.videoHeight),traced=!!(d||tp);
+        if(pl&&traced){if(d)pl.items[0].drawing=d;else pl.items[0].tr=tp;pl.items[0].v.currentTime=0;pl.play()}
+        const st=trStats(t),raw={...t};delete raw.drawing;
+        host.innerHTML=`<div class="card"><div class="pname" style="--pc:var(--acc)">${label(job)}</div>${st.length?`<div class="bdt">${st.map(([k,v])=>`<div class="bdtile g"><div class="tiny mute">${k}</div><b>${esc(v)}</b></div>`).join('')}</div>`:''}
+          <p class="small" style="margin:12px 0 0">${!traced?'GolfKit could not find the ball in this clip. Film from behind, down the line, phone still, with sky behind the ball.':pl?'<b style="color:var(--acc)">Ball flight drawn on your video above.</b> Hit play to watch it again.':'This shot was traced before the app kept videos on your phone, so there is no video to draw on. Film a new shot and the line draws right on it.'}</p>
+          <details style="margin-top:10px"><summary class="tiny mute">Raw data</summary><div class="gen">${gen(raw)}</div></details>${delBtn(job)}</div>`;bindDel(job,host)}catch(e){host.innerHTML=`<p class="err">${esc(e.message)}</p>`}return}
     const [sc,fi,co,fr]=await Promise.allSettled(['get_swing_score','get_swing_findings','get_swing_coaching','get_swing_frames'].map(t=>api(t,{jobId:job.jobId})));
     const val=x=>x.status==='fulfilled'?x.value:null,s=val(sc);
     if(!s&&!val(fi)){host.innerHTML=`<p class="err">${esc((sc.reason||{}).message||'Results are not ready.')}</p>`;return}
@@ -997,11 +1009,12 @@ V.swing=v=>{
     if(a.kind==='tracer'){
       const T=await Promise.allSettled(J.map(j=>api('get_shot_tracer',{jobId:j.jobId})));if(T.some(x=>x.status!=='fulfilled')){host.innerHTML=`<p class="err">${esc((T.find(x=>x.status!=='fulfilled').reason||{}).message||'Could not load a tracer.')}</p>`;return}
       const D=T.map(x=>x.value),P=D.map(d=>findPath(d)),both=P[0]&&P[1];
-      const pl=plP&&await plP;if(pl)pl.items.forEach((it,i)=>{const tp=tracePts(D[i],it.v.videoWidth,it.v.videoHeight);if(tp)it.tr=tp});
+      const pl=plP&&await plP;if(pl){pl.items.forEach((it,i)=>{const d=D[i].drawing&&D[i].drawing.style?D[i].drawing:null;if(d)it.drawing=d;else{const tp=tracePts(D[i],it.v.videoWidth,it.v.videoHeight);if(tp)it.tr=tp}});pl.items.forEach(it=>it.v.currentTime=0);pl.play()}
+      const ST=D.map(trStats),tape=['CARRY','APEX'].map(k=>{const v=ST.map(x=>(x.find(r=>r[0]===k)||[])[1]),n=v.map(x=>x?parseFloat(x.replace('~','')):null),w=n[0]!=null&&n[1]!=null&&n[0]!==n[1]?(n[0]>n[1]?0:1):null;return v[0]||v[1]?`<div class="tp"><b style="${w===0?'color:'+PC[0]:''}">${esc(v[0]||'–')}</b><span>${k==='CARRY'?'Carry':'Apex'}</span><b style="${w===1?'color:'+PC[1]:''}">${esc(v[1]||'–')}</b></div>`:''}).join('');
       host.innerHTML=`<div class="card"><h2 style="margin-top:0">Shot vs shot</h2>${headRow(['',''],null,j=>(j.hole?'Hole '+j.hole+' · ':'')+j.date)}
-        ${both?'<canvas id="ov" width="640" height="420" style="width:100%;border-radius:12px;background:#060b08;margin-top:10px"></canvas><p class="tiny mute">Both ball flights drawn from the same starting point. This only lines up if both clips were filmed from the same spot.</p>':'<p class="small mute">GolfKit did not return a drawable flight path for one of these, so the numbers are side by side instead.</p>'}
-        ${table(nums(D[0]),nums(D[1]))}</div>${both?'':`<div class="row" style="align-items:flex-start">${D.map(d=>`<div class="grow gen" style="min-width:0">${gen(d)}</div>`).join('')}</div>`}`;
-      if(both){const c=$('#ov',host),x=c.getContext('2d'),N=P.map(p=>p.map(q=>({x:q.x-p[0].x,y:q.y-p[0].y}))),all=N.flat(),minX=Math.min(...all.map(q=>q.x)),maxX=Math.max(...all.map(q=>q.x)),minY=Math.min(...all.map(q=>q.y)),maxY=Math.max(...all.map(q=>q.y)),k=Math.min(580/((maxX-minX)||1),360/((maxY-minY)||1));
+        ${both&&!pl?'<canvas id="ov" width="640" height="420" style="width:100%;border-radius:12px;background:#060b08;margin-top:10px"></canvas><p class="tiny mute">Both ball flights drawn from the same starting point. This only lines up if both clips were filmed from the same spot.</p>':pl?'<p class="small" style="color:var(--acc)">Both shots play side by side above.</p>':''}
+        ${tape}</div>`;
+      if(both&&!pl){const c=$('#ov',host),x=c.getContext('2d'),N=P.map(p=>p.map(q=>({x:q.x-p[0].x,y:q.y-p[0].y}))),all=N.flat(),minX=Math.min(...all.map(q=>q.x)),maxX=Math.max(...all.map(q=>q.x)),minY=Math.min(...all.map(q=>q.y)),maxY=Math.max(...all.map(q=>q.y)),k=Math.min(580/((maxX-minX)||1),360/((maxY-minY)||1));
         N.forEach((p,i)=>{x.strokeStyle=PC[i];x.lineWidth=5;x.lineJoin='round';x.shadowColor=PC[i];x.shadowBlur=12;x.beginPath();p.forEach((q,n)=>{const X=30+(q.x-minX)*k,Y=30+(q.y-minY)*k;n?x.lineTo(X,Y):x.moveTo(X,Y)});x.stroke();const e=p[p.length-1];x.fillStyle=PC[i];x.beginPath();x.arc(30+(e.x-minX)*k,30+(e.y-minY)*k,8,0,7);x.fill()})}
       return}
     const R=await Promise.all(J.map(j=>Promise.allSettled(['get_swing_score','get_swing_frames'].map(t=>api(t,{jobId:j.jobId})))));
