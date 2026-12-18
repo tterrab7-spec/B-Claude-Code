@@ -137,6 +137,20 @@ button.pri:active{transform:translateY(4px);box-shadow:0 1px 0 #2c7a45}
 .party b{position:relative;font-size:52px;line-height:1;font-weight:900;font-style:italic;text-transform:uppercase;color:#0b1410;background:var(--pc);padding:12px 24px;border-radius:16px;box-shadow:7px 7px 0 #000;text-align:center;max-width:86vw;animation:pop 1.6s ease-out forwards}
 @keyframes pop{0%{transform:rotate(-6deg) scale(.2);opacity:0}14%{transform:rotate(-6deg) scale(1.15);opacity:1}24%{transform:rotate(-6deg) scale(1)}82%{opacity:1}100%{opacity:0;transform:rotate(-6deg) scale(1.06)}}
 @media(prefers-reduced-motion:reduce){.party b{animation-duration:.01s;animation-delay:1.4s}}
+/* v4: graphics */
+body{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' fill='none' stroke='%23fff' stroke-opacity='.045' stroke-width='1.5'%3E%3Cpath d='M-20 80q110-70 220 0t240 0M-20 150q110-70 220 0t240 0M-20 250q110 70 220 0t240 0M-20 330q110 70 220 0t240 0'/%3E%3Cellipse cx='300' cy='200' rx='70' ry='34'/%3E%3Cellipse cx='300' cy='200' rx='40' ry='18'/%3E%3Cellipse cx='90' cy='395' rx='60' ry='26'/%3E%3C/svg%3E"),radial-gradient(120% 55% at 100% 0,#27123f 0,transparent 62%),radial-gradient(90% 45% at 0 100%,#0f2d1d 0,transparent 60%),var(--bg)}
+.av{flex:none;display:block;border-radius:50%}
+.chip .av{margin:-3px 0 -3px -8px}.chip.on .av{background:rgba(255,255,255,.55)}
+.hd{align-items:flex-end;margin-bottom:2px}.hd h1{margin-bottom:8px}.spot{flex:none;display:block}
+.empty{text-align:center;padding:22px 16px}.empty .spot{margin:0 auto 8px}
+.hero{position:relative;overflow:hidden}.hero>*{position:relative}.hero .heroart{position:absolute;right:-6px;top:0;width:62%;height:auto;opacity:.9}
+.vsrow{display:flex;align-items:center;justify-content:center;text-align:center}.vsrow>div{flex:1;min-width:0}.vsrow .av{margin:0 auto 4px}
+.bolt{flex:none;filter:drop-shadow(0 0 10px rgba(255,210,58,.6));animation:zap 1.6s ease-in-out infinite}
+@keyframes zap{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.12) rotate(-4deg)}}
+.badge svg{display:block;width:34px;height:34px;margin:0 auto 5px;padding:6px;border-radius:50%;background:#0a120e;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.badge.got svg{background:var(--acc);color:#0b1410;box-shadow:0 0 14px rgba(182,242,74,.5)}
+.pcard .pname{display:flex;align-items:center;gap:8px}
+@media(prefers-reduced-motion:reduce){.bolt{animation:none}}
 </style>
 </head>
 <body>
@@ -260,7 +274,7 @@ function live(){if(S.tab==='play'&&S.round&&V.playLive)V.playLive()}
 function fail(v,e,retry){v.innerHTML=`<div class="card"><p class="err"><b>${esc(e.message)}</b></p>${e.code==='no_key'?'<button class="pri" id="tokey">Open settings</button>':'<button id="retry">Try again</button>'}</div>`;
   const k=$('#tokey',v);if(k)k.onclick=()=>go('more');const r=$('#retry',v);if(r)r.onclick=retry||render}
 
-V.gate=v=>{v.innerHTML=`<h1>Pin High</h1><p class="mute">Enter the tester access code you were given.</p><div class="card"><label>Access code</label><input id="code" autocapitalize="off" autocomplete="off"><button class="pri" id="ok" style="width:100%;margin-top:12px">Continue</button><p class="err small" id="m"></p></div>`;
+V.gate=v=>{v.innerHTML=`<div style="text-align:center;margin-top:18px">${spot('play',140)}</div><h1>Pin High</h1><p class="mute">Enter the tester access code you were given.</p><div class="card"><label>Access code</label><input id="code" autocapitalize="off" autocomplete="off"><button class="pri" id="ok" style="width:100%;margin-top:12px">Continue</button><p class="err small" id="m"></p></div>`;
   $('#ok',v).onclick=async()=>{S.code=$('#code',v).value.trim();try{await api('get_balance');save();render()}catch(e){S.code='';$('#m',v).textContent=e.status===401?'That code was not recognized.':e.message}}};
 
 /* ---------- PLAY: course picker ---------- */
@@ -268,7 +282,7 @@ V.play=v=>S.round?V.hole(v):V.pick(v);
 V.pick=v=>{
   const L=level();
   v.innerHTML=`<h1>Pin High</h1>
-  <div class="hero" id="lvl"><div class="tiny">LV ${L.i+1} · ${esc(L.name).toUpperCase()}</div><div class="hname">${esc(S.name||'New player')}</div><div class="xp"><i style="width:${L.into/4}%"></i></div><div class="row tiny"><span class="grow">${S.xp||0} XP</span><span>${400-L.into} TO LEVEL UP</span></div>
+  <div class="hero" id="lvl">${HEROART}<div class="tiny">LV ${L.i+1} · ${esc(L.name).toUpperCase()}</div><div class="hname">${esc(S.name||'New player')}</div><div class="xp"><i style="width:${L.into/4}%"></i></div><div class="row tiny"><span class="grow">${S.xp||0} XP</span><span>${400-L.into} TO LEVEL UP</span></div>
     <div class="st"><div><b>${S.history.length}</b>ROUNDS</div><div><b>${S.history.filter(x=>x.vs&&x.win===myName()).length}-${S.history.filter(x=>x.vs&&x.win&&x.win!==myName()).length}</b>BATTLES W-L</div><div><b>${Object.keys(S.badges).length}/${Object.keys(BADGES).length}</b>BADGES</div></div></div>
   <p class="mute">Find a course. Play solo or call somebody out.</p>
   ${S.name?'':`<div class="card"><label style="margin-top:0">What do we call you?</label><div class="row"><input id="nm" class="grow" maxlength="14" placeholder="Name or gamer tag"><button id="nmok">Save</button></div></div>`}
@@ -304,7 +318,7 @@ V.course=async(v,id)=>{
       <p class="mute">${esc([c.city,c.state].filter(Boolean).join(', '))} · ${c.holes||'?'} holes${c.access?' · '+esc(c.access):''} <span class="pill ${c.holeGeometryAvailable?'ok':'no'}">${c.holeGeometryAvailable?'GPS ready':'scorecard only'}</span></p><p class="tiny mute">Course ID ${esc(c.id)}</p>
       <h2>Tees</h2><div class="row wrap">${tees.map((x,i)=>`<button class="sm ${i===pick?'sel':''}" data-i="${i}">${esc(x.name)} ${esc(x.gender||'')}</button>`).join('')||'<span class="mute">No tee sets on record. You can still play with GPS.</span>'}</div>
       ${tees.length?'<button class="sm ghost" id="rec" style="margin-top:8px">Which tee should I play?</button><p id="recout" class="small mute"></p>':''}
-      <h2>Who's playing</h2><div class="card"><div class="row wrap"><span class="chip on" style="--pc:${PC[0]}">${esc(myName())}</span>${rivals.map((n,i)=>`<button class="chip on" data-x="${i}" style="--pc:${PC[i+1]}">${esc(n)} ✕</button>`).join('')}</div>
+      <h2>Who's playing</h2><div class="card"><div class="row wrap"><span class="chip on" style="--pc:${PC[0]}">${av(0,myName(),28)}${esc(myName())}</span>${rivals.map((n,i)=>`<button class="chip on" data-x="${i}" style="--pc:${PC[i+1]}">${av(i+1,n,28)}${esc(n)} ✕</button>`).join('')}</div>
         ${rivals.length<3?`<div class="row" style="margin-top:10px"><input id="rv" class="grow" maxlength="14" placeholder="Add a rival" enterkeyhint="done"><button id="addrv">Add</button></div>${S.crew.filter(n=>!rivals.includes(n)).length?`<div class="row wrap" style="margin-top:8px">${S.crew.filter(n=>!rivals.includes(n)).map(n=>`<button class="chip" data-cr="${esc(n)}">+ ${esc(n)}</button>`).join('')}</div>`:''}`:''}
         <p class="tiny mute" style="margin-bottom:0">One phone keeps score for everyone. Add up to 3 rivals to make it a battle.</p></div>
       <button class="pri" id="start" style="width:100%;margin-top:14px">${rivals.length?'Start battle':'Start round'}</button>
@@ -339,6 +353,27 @@ async function startRound(v,c,tee,rivals=[]){
 }
 /* ---------- players, battles, XP ---------- */
 const PC=['#b6f24a','#ff4fa3','#3ad4ff','#ffa63a'];
+/* ---------- art: avatars, icons, spot illustrations (all inline SVG, works offline) ---------- */
+function av(i,name,sz=40){const h=[...String(name||'')].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7),c=PC[i%4],k='#0b1410',st=`stroke="${k}" stroke-width="2.4" fill="none" stroke-linecap="round"`;
+  const eyes=[`<circle cx="18" cy="25" r="2.6" fill="${k}"/><circle cx="30" cy="25" r="2.6" fill="${k}"/>`,`<rect x="11" y="21" width="26" height="8" rx="4" fill="${k}"/><rect x="14" y="23" width="6" height="2" rx="1" fill="#fff" opacity=".7"/>`,`<path d="M15 26q3-4 6 0M27 26q3-4 6 0" ${st}/>`][h%3];
+  const mouth=[`<path d="M18 33q6 5 12 0" ${st}/>`,`<path d="M19 34q7 2 11-2" ${st}/>`,`<path d="M18 32h12a6 6 0 0 1-12 0z" fill="${k}"/>`][(h>>>3)%3];
+  const acc=[`<path d="M8.5 20a15.5 12 0 0 1 31 0z" fill="${c}"/><path d="M30 17h14v3.5H32z" fill="${c}"/>`,`<rect x="8" y="14" width="32" height="5" rx="2.5" fill="${c}"/><path d="M38 15l7-3-3 7z" fill="${c}"/>`,`<path d="M9 19h28l8 4H11z" fill="${c}"/>`,`<path d="M12 18a12 9 0 0 1 24 0z" fill="${c}"/><rect x="6" y="17" width="36" height="4" rx="2" fill="${c}"/>`][(h>>>6)%4];
+  return `<svg class="av" width="${sz}" height="${sz}" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23.5" fill="${c}" opacity=".25"/><circle cx="24" cy="27" r="16" fill="#fff"/><g fill="#cfd8d2"><circle cx="14" cy="35" r="1.2"/><circle cx="34" cy="35" r="1.2"/><circle cx="24" cy="40" r="1.2"/><circle cx="11.5" cy="29" r="1"/><circle cx="36.5" cy="29" r="1"/></g>${acc}${eyes}${mouth}</svg>`}
+const BOLT=(w=34)=>`<svg class="bolt" width="${w}" height="${w*1.5}" viewBox="0 0 40 60" aria-hidden="true"><path d="M25 1L4 34h12L10 59l26-37H22z" fill="#ffd23a" stroke="#0b1410" stroke-width="2.5" stroke-linejoin="round"/></svg>`;
+const TROPHY=(w=96)=>`<svg width="${w}" height="${w}" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="46" r="44" fill="#ff4fa3" opacity=".18"/><path d="M30 18h36v18a18 18 0 0 1-36 0z" fill="#ffd23a"/><path d="M30 24H18c0 12 5 18 13 19M66 24h12c0 12-5 18-13 19" fill="none" stroke="#ffd23a" stroke-width="5"/><rect x="44" y="52" width="8" height="14" fill="#e0a800"/><rect x="32" y="66" width="32" height="8" rx="3" fill="#ffd23a"/><path d="M48 23l3 6.4 7 .8-5.2 4.7 1.4 6.900L48 38.400l-6.2 3.4 1.4-6.900L38 30.200l7-.8z" fill="#fff"/><g fill="#b6f24a"><circle cx="12" cy="14" r="3"/><circle cx="84" cy="12" r="2.5"/><circle cx="86" cy="62" r="3"/></g><g fill="#3ad4ff"><circle cx="8" cy="58" r="2.5"/><circle cx="74" cy="6" r="2"/></g></svg>`;
+const BI={first_round:'<path d="M6 21V4l11 4-11 4"/>',first_par:'<circle cx="12" cy="12" r="8"/><path d="M8.5 12.500l2.5 2.5 4.5-5"/>',first_birdie:'<path d="M3 15c4-1 5-7 9-7 3 0 4 2 4 4l4 1-4 1c-1 3-4 5-8 5H5l3-3"/>',no_3putt:'<path d="M12 3l8 3v6c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',green_reader:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',sniper:'<circle cx="12" cy="12" r="7"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/>',battle_w:'<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4c0 3 1 5 3.5 5M17 6h3c0 3-1 5-3.5 5M12 14v4M8 21h8M9 18h6"/>',swing_lab:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M7.5 15h9"/>'};
+const bicon=k=>{const n=(k.match(/broke_(\d+)/)||[])[1];return `<svg viewBox="0 0 24 24" aria-hidden="true">${n?`<path d="M12 1.500l3.1 6.7 7.4.900-5.5 5 1.5 7.300L12 17.800l-6.5 3.600L7 14.100l-5.5-5 7.4-.900z"/><text x="12" y="14.6" text-anchor="middle" font-size="${n>99?6.2:7.5}" font-weight="900" stroke="none" fill="currentColor">${n}</text>`:BI[k]||''}</svg>`};
+const SPOT={
+  play:'<path d="M0 60q22-18 44-8t36-6v34H0z" fill="#1f6b3a"/><path d="M0 68q26-12 50-4t30-2v18H0z" fill="#2c8a4b"/><path d="M46 56V12" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M46 12l22 8-22 8z" fill="#ff4fa3"/><ellipse cx="46" cy="57" rx="8" ry="2.6" fill="#0b1410"/><circle cx="18" cy="62" r="6.5" fill="#fff"/><path d="M4 50q6-3 9 2M2 56q5-2 8 2" stroke="#b6f24a" stroke-width="2" fill="none" stroke-linecap="round"/>',
+  green:'<ellipse cx="40" cy="48" rx="38" ry="24" fill="#1f6b3a"/><ellipse cx="40" cy="48" rx="28" ry="17" fill="none" stroke="#3ad4ff" stroke-width="2"/><ellipse cx="42" cy="47" rx="18" ry="10.5" fill="none" stroke="#b6f24a" stroke-width="2"/><ellipse cx="45" cy="46" rx="8" ry="4.5" fill="none" stroke="#ffd23a" stroke-width="2"/><path d="M45 46V10" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M45 10l18 7-18 7z" fill="#ff4fa3"/><circle cx="16" cy="56" r="4.5" fill="#fff"/><path d="M21 55q12-10 22-9" stroke="#fff" stroke-width="2" stroke-dasharray="3 4" fill="none" stroke-linecap="round"/>',
+  card:'<rect x="14" y="8" width="44" height="60" rx="6" fill="#17281f" stroke="#b6f24a" stroke-width="3" transform="rotate(-8 36 38)"/><g transform="rotate(-8 36 38)" stroke="#8fa598" stroke-width="3" stroke-linecap="round"><path d="M22 22h28M22 32h28M22 42h18"/></g><circle cx="58" cy="54" r="18" fill="#ff4fa3"/><path d="M58 42l3.5 7.4 8.1.900-6 5.5 1.6 8L58 59.800l-7.2 4 1.6-8-6-5.5 8.1-.900z" fill="#fff"/>',
+  swing:'<path d="M10 66A44 44 0 0 1 70 14" stroke="#3ad4ff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".5"/><path d="M16 70A40 40 0 0 1 66 22" stroke="#b6f24a" stroke-width="3" fill="none" stroke-linecap="round" stroke-dasharray="2 7"/><path d="M62 10L30 62" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M30 62l-12 4 3 7 12-4z" fill="#ff4fa3"/><circle cx="12" cy="72" r="5" fill="#fff"/>',
+  more:'<path d="M26 4l14 26 14-26" stroke="#3ad4ff" stroke-width="9" fill="none"/><circle cx="40" cy="50" r="24" fill="#ffd23a"/><circle cx="40" cy="50" r="17" fill="none" stroke="#0b1410" stroke-width="2" opacity=".3"/><path d="M40 37l4 8.4 9.2 1-6.8 6.2 1.8 9L40 57.200l-8.2 4.4 1.8-9-6.8-6.2 9.2-1z" fill="#0b1410"/>'};
+const spot=(k,w=64)=>`<svg class="spot" width="${w}" height="${w}" viewBox="0 0 80 80" aria-hidden="true">${SPOT[k]||''}</svg>`;
+const hd=(t,k)=>`<div class="row hd"><h1 class="grow">${esc(t)}</h1>${spot(k)}</div>`;
+const empty=(k,html)=>`<div class="card empty">${spot(k,120)}${html}</div>`;
+const HEROART='<svg class="heroart" viewBox="0 0 200 120" aria-hidden="true"><path d="M0 92q50-34 104-16t96-22v66H0z" fill="#fff" opacity=".14"/><path d="M150 62V8" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M150 8l34 12-34 12z" fill="#fff"/><circle cx="70" cy="52" r="11" fill="#fff"/><path d="M14 92q20-34 46-40" stroke="#fff" stroke-width="3" stroke-dasharray="3 8" fill="none" stroke-linecap="round" opacity=".8"/></svg>';
+const svgImg=s=>new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" '))});
 const LEVELS=['Range Rat','Weekend Hacker','Fairway Finder','Pin Seeker','Stick','Tour Sauce'];
 const BADGES={first_round:['First Loop','Finish 9 holes'],first_par:['Par Train','Make your first par'],first_birdie:['Birdie Juice','Make your first birdie'],no_3putt:['No Three-Jacks','9+ holes without a three-putt'],green_reader:['Green Whisperer','Read 5 greens in one round'],sniper:['Sniper','Three one-putts in one round'],battle_w:['Battle Winner','Win a battle'],swing_lab:['Lab Rat','Analyze your first swing'],broke_100:['Broke 100','18 holes under 100'],broke_90:['Broke 90','18 holes under 90'],broke_80:['Broke 80','18 holes under 80']};
 const level=()=>{const i=Math.floor((S.xp||0)/400);return {i,name:LEVELS[Math.min(i,LEVELS.length-1)],into:(S.xp||0)%400}};
@@ -377,14 +412,14 @@ function endRound(){const r=S.round;if(!r)return;const t=totals(r),b=r.players.l
       vs:b&&b.thru?b.rows.map(x=>({n:x.p.name,g:x.g})):null,win:b&&b.leader?b.leader.p.name:null,thru:b?b.thru:null,
       r:{name:r.name,tee:r.tee,started:r.started,players:r.players,sc:r.sc,hcp:r.hcp?{playingHandicap:r.hcp.playingHandicap,playingHandicapDisplay:r.hcp.playingHandicapDisplay}:null,holes:r.holes.map(h=>({number:h.number,par:h.par,yards:h.yards,strokesReceived:h.strokesReceived||0}))}})}
   S.history=S.history.slice(0,30);S.round=null;viewRec=null;save();for(const k in H)delete H[k];for(const k in G)delete G[k];render();
-  if(a)note(`<div class="big">+${a.xp} XP</div><p>${b&&b.thru?(b.leader?`<b>${esc(b.leader.p.name)}</b> takes the battle${b.onPutts?' on fewer putts, tied on strokes at '+b.sorted[0].g:', '+b.sorted.map(x=>x.g).join(' to ')}.`:'The battle ends in a tie.'):'Round saved.'}</p>
+  if(a)note(`<div style="text-align:center">${b&&b.thru&&b.leader?`<div style="display:flex;justify-content:center;align-items:flex-end;gap:6px">${av(b.leader.i,b.leader.p.name,72)}${TROPHY(84)}</div>`:TROPHY(96)}</div><div class="big">+${a.xp} XP</div><p>${b&&b.thru?(b.leader?`<b>${esc(b.leader.p.name)}</b> takes the battle${b.onPutts?' on fewer putts, tied on strokes at '+b.sorted[0].g:', '+b.sorted.map(x=>x.g).join(' to ')}.`:'The battle ends in a tie.'):'Round saved.'}</p>
     ${a.up?`<p>Level up. You are now a <b>${esc(level().name)}</b>.</p>`:''}${a.got.length?`<p class="small mute">New badge${a.got.length>1?'s':''}: ${a.got.map(k=>`<b>${esc(BADGES[k][0])}</b>`).join(', ')}</p>`:''}`);
   if(a){if(b&&b.thru&&b.leader)party(b.leader.p.name+' wins',PC[b.leader.i]);else if(a.up)party('Level up','#ff4fa3')}}
 function clubFor(y){const d=+S.driver||220,bag=[['Driver',1],['3 wood',.9],['5 wood',.84],['Hybrid',.8],['5 iron',.72],['6 iron',.68],['7 iron',.63],['8 iron',.58],['9 iron',.53],['Pitching wedge',.48],['Gap wedge',.42],['Sand wedge',.36],['Lob wedge',.28]];
   if(y<25)return 'Chip or putt it';if(y>d+5)return 'Driver. You will not get there in one, so tap the map to plan the next shot';
   let pick=bag[0];for(const c of bag)if(c[1]*d>=y-3)pick=c;return `${pick[0]} (goes about ${Math.round(pick[1]*d)} for you)`}
 /* shareable card */
-function shareCard(r){const W=1080,Hh=1920,c=document.createElement('canvas');c.width=W;c.height=Hh;const x=c.getContext('2d');
+function shareCard(r,imgs=[],bolt=null){const W=1080,Hh=1920,c=document.createElement('canvas');c.width=W;c.height=Hh;const x=c.getContext('2d');
   const g=x.createLinearGradient(0,0,W,Hh);g.addColorStop(0,'#0b1410');g.addColorStop(1,'#1b0f2a');x.fillStyle=g;x.fillRect(0,0,W,Hh);
   const F=(s,w=800)=>`${w} ${s}px -apple-system,Helvetica,Arial,sans-serif`,T=(t,px,py,f,col,al='left')=>{x.font=f;x.fillStyle=col;x.textAlign=al;x.fillText(t,px,py)};
   const multi=r.players.length>1,b=multi?battle(r):null,Ts=r.players.map(p=>totals(r,p.id));
@@ -393,7 +428,8 @@ function shareCard(r){const W=1080,Hh=1920,c=document.createElement('canvas');c.
   const n=r.players.length,cw=(W-140)/n;
   r.players.forEach((p,i)=>{const cx=70+cw*i+cw/2,sc=multi?b.rows[i].g:Ts[0].gross,win=multi&&b.leader&&b.leader.i===i;
     if(win){x.fillStyle='rgba(182,242,74,.12)';x.fillRect(70+cw*i+8,300,cw-16,460)}
-    T(p.name.slice(0,12).toUpperCase(),cx,400,F(n>2?40:60,900),PC[i],'center');T(sc||'-',cx,630,F(n>2?150:240,900),'#fff','center');T(win?(b.onPutts?'WINS ON PUTTS':'WINNER'):'STROKES',cx,710,F(30,800),win?'#b6f24a':'#8fa598','center')});
+    if(imgs[i]){const sz=n>2?110:150;x.drawImage(imgs[i],cx-sz/2,318-(n>2?4:26),sz,sz)}T(p.name.slice(0,12).toUpperCase(),cx,n>2?478:500,F(n>2?40:60,900),PC[i],'center');T(sc||'-',cx,n>2?620:680,F(n>2?130:190,900),'#fff','center');T(win?(b.onPutts?'WINS ON PUTTS':'WINNER'):'STROKES',cx,710,F(30,800),win?'#b6f24a':'#8fa598','center')});
+  if(bolt&&n===2)x.drawImage(bolt,W/2-50,470,100,150);
   const rows=statRows(r,b,Ts).slice(multi?1:0,multi?10:9);let y=900;
   for(const row of rows){x.fillStyle='rgba(255,255,255,.06)';x.fillRect(70,y-52,W-140,80);if(n===1)T(row.label.toUpperCase(),110,y,F(24,700),'#8fa598');else T(row.label.toUpperCase(),W/2,n===2?y:y-20,F(n===2?24:18,700),'#8fa598','center');
     if(n===2){T(row.txt[0],110,y,F(38,800),row.win===0?PC[0]:'#fff');T(row.txt[1],W-110,y,F(38,800),row.win===1?PC[1]:'#fff','right')}
@@ -408,7 +444,7 @@ function statRows(r,b,Ts){const n=r.players.length,mk=(label,vals,txt,better)=>{
     mk('Green reads used',Ts.map(t=>t.reads),null,'high'),mk('Putts a hole with a read',Ts.map(t=>per(t.readP,t.readH)),null,'low'),mk('Putts a hole without',Ts.map(t=>per(t.noP,t.noH)),null,'low'),
     mk('Pars or better',Ts.map(t=>t.pars+t.birdies+t.eagles),null,'high'),mk('Best hole',Ts.map(t=>t.best?t.best.d:null),Ts.map(t=>t.best?rel(t.best.d)+' on '+t.best.n:'-'),'low'));
   return rows}
-async function doShare(r){const c=shareCard(r);c.toBlob(async bl=>{const f=new File([bl],'pin-high.png',{type:'image/png'});
+async function doShare(r){const imgs=await Promise.all(r.players.map((p,i)=>svgImg(av(i,p.name,300)))),c=shareCard(r,imgs,await svgImg(BOLT(100)));c.toBlob(async bl=>{const f=new File([bl],'pin-high.png',{type:'image/png'});
   try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:'Pin High'});return}}catch(e){if(e.name==='AbortError')return}
   note(`<img alt="Battle card" src="${c.toDataURL('image/png')}" style="width:100%;border-radius:12px"><p class="small mute">Press and hold the picture to save or share it.</p>`,'Done')},'image/png')}
 
@@ -431,7 +467,7 @@ V.hole=async v=>{
   ${multi?'<div class="mstat" id="mstat"></div>':''}
   <h2>${multi?'Scores':'Score'}</h2>
   ${r.players.map((p,i)=>{const s=(r.sc[p.id]||{})[n]||{},B=(k,d)=>`<button data-p="${p.id}" data-k="${k}" data-d="${d}">${d<0?'−':'+'}</button>`;
-    return `<div class="card pcard" style="--pc:${PC[i]}"><div class="row"><span class="pname grow">${esc(p.name)}</span><span class="pill ok" id="rd-${p.id}" ${s.rd?'':'hidden'}>read the green</span></div>
+    return `<div class="card pcard" style="--pc:${PC[i]}"><div class="row"><span class="pname grow">${av(i,p.name,34)}${esc(p.name)}</span><span class="pill ok" id="rd-${p.id}" ${s.rd?'':'hidden'}>read the green</span></div>
     <div class="row" style="margin-top:8px"><div class="grow"><div class="tiny mute">STROKES</div><div class="step">${B('g',-1)}<b id="sg-${p.id}">${s.g||'–'}</b>${B('g',1)}</div></div>
     <div class="grow"><div class="tiny mute">PUTTS</div><div class="step">${B('p',-1)}<b id="sp-${p.id}">${s.p!=null?s.p:'–'}</b>${B('p',1)}</div></div></div>
     <div class="small mute" id="sn-${p.id}" style="margin-top:8px"></div></div>`}).join('')}
@@ -496,7 +532,7 @@ const rel=d=>d===0?'Par':d===-1?'Birdie':d===-2?'Eagle':d===1?'Bogey':d===2?'Dou
 const G={};
 V.green=async v=>{
   const r=S.round,my=token;
-  if(!r){v.innerHTML='<h1>Green</h1><div class="card"><p>Start a round on the Play tab to load a green in 3D and read putts.</p></div>';return}
+  if(!r){v.innerHTML=hd('Green','green')+empty('green','<p>Start a round on the Play tab to load a green in 3D and read putts.</p>');return}
   const n=r.cur,key=r.courseId+':'+n;
   if(!G[key]){
     if(r.cov[n]&&!r.cov[n].green3d){v.innerHTML=`<h1>Hole ${n} green</h1><div class="card"><p>No lidar survey of this green yet, so there is no 3D model or putt read here.</p></div>`;return}
@@ -513,7 +549,7 @@ V.green=async v=>{
   <div class="row" style="margin-top:10px"><button class="grow sm sel" id="mb">Place ball</button><button class="grow sm" id="mp">Place pin</button><button class="grow sm" id="gps">Ball = me</button></div>
   <div class="row" style="margin-top:8px"><span class="tiny mute" style="width:52px">TILT</span><input type="range" id="tilt" min="12" max="90" value="${m.pitch}" style="min-height:30px;padding:0"></div>
   <div class="row"><span class="tiny mute" style="width:52px">RELIEF</span><input type="range" id="ex" min="1" max="12" value="${m.exag}" style="min-height:30px;padding:0"></div>
-  ${r.players.length>1?`<div class="row wrap" style="margin-top:10px"><span class="tiny mute">WHO IS PUTTING</span>${r.players.map((p,i)=>`<button class="chip ${who===p.id?'on':''}" data-w="${p.id}" style="--pc:${PC[i]}">${esc(p.name)}</button>`).join('')}</div>`:''}
+  ${r.players.length>1?`<div class="row wrap" style="margin-top:10px"><span class="tiny mute">WHO IS PUTTING</span>${r.players.map((p,i)=>`<button class="chip ${who===p.id?'on':''}" data-w="${p.id}" style="--pc:${PC[i]}">${av(i,p.name,26)}${esc(p.name)}</button>`).join('')}</div>`:''}
   <button class="pri" id="read" style="width:100%;margin-top:10px">Read this putt</button>
   <div id="out"></div>
   ${sl?`<h2>How this green sits</h2><div class="card">
@@ -614,7 +650,7 @@ function recapHTML(r){
   const multi=r.players.length>1,Ts=r.players.map(p=>totals(r,p.id)),b=multi?battle(r):null,t=Ts[0],hs=!multi&&r.hcp;
   let head,table;
   if(multi){
-    head=`<div class="card row" style="text-align:center;align-items:flex-start">${r.players.map((p,i)=>`<div class="grow" style="min-width:0"><div class="pname" style="--pc:${PC[i]}">${esc(p.name)}</div><div class="big" style="color:${b.leader&&b.leader.i===i?PC[i]:'#fff'}">${Ts[i].gross||'–'}</div><div class="tiny mute">${Ts[i].holes?'THRU '+Ts[i].holes:'NO SCORE'} · ${b.rows[i].w} WON</div></div>`).join('')}</div><div class="mstat">${battleLine(r)}</div>`;
+    head=`<div class="card vsrow">${r.players.map((p,i)=>`<div>${av(i,p.name,r.players.length>2?44:64)}<div class="pname" style="--pc:${PC[i]}">${esc(p.name)}</div><div class="big" style="color:${b.leader&&b.leader.i===i?PC[i]:'#fff'}">${Ts[i].gross||'–'}</div><div class="tiny mute">${Ts[i].holes?'THRU '+Ts[i].holes:'NO SCORE'} · ${b.rows[i].w} WON</div></div>`).join(r.players.length===2?BOLT(34):'')}</div><div class="mstat">${battleLine(r)}</div>`;
     const cell=(h,p,best,solo)=>{const s=(r.sc[p.id]||{})[h.number]||{},d=s.g?s.g-h.par:null;return `<td class="${d==null?'':d<0?'u':d===1?'o':d>1?'oo':''}${s.g&&s.g===best&&solo?' win':''}"><b>${s.g||''}</b>${s.p!=null?`<sub>${s.p}</sub>`:''}${s.rd?'<i class="rd">•</i>':''}</td>`};
     const row=h=>{const gs=r.players.map(p=>((r.sc[p.id]||{})[h.number]||{}).g).filter(Boolean),best=gs.length?Math.min(...gs):null,solo=gs.length===r.players.length&&gs.filter(x=>x===best).length===1;
       return `<tr data-h="${h.number}"><td><b>${h.number}</b></td><td>${h.par}</td>${r.players.map(p=>cell(h,p,best,solo)).join('')}</tr>`};
@@ -642,10 +678,10 @@ V.card=v=>{
   const r=S.round,clip=e=>{const c=e.target.closest('button[data-clip]');if(c){openSwing=c.dataset.clip;go('swing');return true}};
   if(!r&&viewRec){const x=viewRec;v.innerHTML=`<button class="sm ghost" id="back">‹ Rounds</button><h1>${esc(x.name)}</h1><p class="mute">${esc(x.date)}${x.tee?' · '+esc(x.tee)+' tees':''}</p>${recapHTML(x.r)}<button class="pri" id="share" style="width:100%;margin-top:10px">Share ${x.r.players.length>1?'battle':'round'} card</button>`;
     $('#back',v).onclick=()=>{viewRec=null;render()};$('#share',v).onclick=()=>doShare(x.r);v.onclick=clip;return}
-  if(!r){v.innerHTML=`<h1>Rounds</h1>${S.history.length?`<p class="mute">Tap a round to replay the numbers.</p><div class="list">${S.history.map((x,i)=>`<button data-hi="${i}" ${x.r?'':'disabled'}><b>${esc(x.name)}</b><span class="mute small">${esc(x.date)} · ${x.vs?esc(x.vs.map(y=>y.n+' '+y.g).join(' vs '))+(x.win?' · '+esc(x.win)+' won':' · tied'):`${x.gross} strokes${x.holes<x.total?' thru '+x.holes:''}${x.pts!=null?' · '+x.pts+' pts':''}`}</span></button>`).join('')}</div>`:'<div class="card"><p>No rounds yet. Start one on the Play tab.</p></div>'}`;
+  if(!r){v.innerHTML=`${hd('Rounds','card')}${S.history.length?`<p class="mute">Tap a round to replay the numbers.</p><div class="list">${S.history.map((x,i)=>`<button data-hi="${i}" ${x.r?'':'disabled'}><b>${esc(x.name)}</b><span class="mute small">${esc(x.date)} · ${x.vs?esc(x.vs.map(y=>y.n+' '+y.g).join(' vs '))+(x.win?' · '+esc(x.win)+' won':' · tied'):`${x.gross} strokes${x.holes<x.total?' thru '+x.holes:''}${x.pts!=null?' · '+x.pts+' pts':''}`}</span></button>`).join('')}</div>`:empty('card','<p>No rounds yet. Start one on the Play tab.</p>')}`;
     v.onclick=e=>{const b=e.target.closest('button[data-hi]');if(b){viewRec=S.history[+b.dataset.hi];render()}};return}
   const multi=r.players.length>1,hs=r.hcp;
-  v.innerHTML=`<h1>${multi?'Battle':'Scorecard'}</h1><p class="mute">${esc(r.name)}${r.tee?' · '+esc(r.tee)+' tees':''}${hs&&!multi?' · playing handicap '+esc(hs.playingHandicapDisplay||hs.playingHandicap):''}</p>
+  v.innerHTML=`${hd(multi?'Battle':'Scorecard','card')}<p class="mute">${esc(r.name)}${r.tee?' · '+esc(r.tee)+' tees':''}${hs&&!multi?' · playing handicap '+esc(hs.playingHandicapDisplay||hs.playingHandicap):''}</p>
   ${recapHTML(r)}
   <p class="tiny mute">Tap a hole to go to it.${multi?' Battles are scored on straight strokes, no handicaps. Tied on strokes? Fewer putts wins.':S.hcp===''?' Add a Handicap Index in More for net scores and Stableford points.':''}</p>
   <div class="row"><button class="grow" id="share">Share card</button><button class="grow pri" id="fin">Finish</button></div>`;
@@ -676,7 +712,7 @@ function nums(o,pre='',out={},d=0){if(!o||typeof o!=='object'||Array.isArray(o)|
 V.swing=v=>{
   const r=S.round,people=r?r.players.map(p=>p.name):[myName(),...S.crew],nice=k=>k.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/_/g,' ');
   const label=s=>`${esc(s.who||myName())} · ${s.kind==='tracer'?'Shot tracer':'Swing'}${s.club?' · '+esc(s.club):''}`;
-  v.innerHTML=`<h1>Swing lab</h1><p class="mute">Film a swing for a score, your biggest fix and drills. Film a shot for a ball tracer. Then go head to head.</p>
+  v.innerHTML=`${hd('Swing lab','swing')}<p class="mute">Film a swing for a score, your biggest fix and drills. Film a shot for a ball tracer. Then go head to head.</p>
   <div class="card">
     <label style="margin-top:0">Mode</label><div class="row"><button class="grow sm sel" id="mA">Swing analysis</button><button class="grow sm" id="mT">Shot tracer</button></div>
     <label>Whose is it?</label><select id="who">${people.map(n=>`<option>${esc(n)}</option>`).join('')}</select>
@@ -707,7 +743,7 @@ V.swing=v=>{
   async function compare(a,b){
     if(a.kind!==b.kind)return toast('Pick two swings or two tracers, not one of each.');
     res.innerHTML='<p class="mute"><span class="spin"></span>Loading both clips</p>';up();const J=[a,b];
-    const headRow=(vals,win,cap)=>`<div class="row" style="text-align:center;align-items:flex-start">${J.map((j,i)=>`<div class="grow" style="min-width:0"><div class="pname" style="--pc:${PC[i]}">${esc(j.who||'Player '+(i+1))}</div><div class="big" style="color:${win===i?PC[i]:'#fff'}">${esc(vals[i]??'–')}</div><div class="tiny mute">${esc(cap(j))}${win===i?' · WINNER':''}</div></div>`).join('')}</div>`;
+    const headRow=(vals,win,cap)=>`<div class="row" style="text-align:center;align-items:flex-start">${J.map((j,i)=>`<div class="grow" style="min-width:0"><div style="display:grid;place-items:center;margin-bottom:4px">${av(i,j.who||'Player '+(i+1),56)}</div><div class="pname" style="--pc:${PC[i]}">${esc(j.who||'Player '+(i+1))}</div><div class="big" style="color:${win===i?PC[i]:'#fff'}">${esc(vals[i]??'–')}</div><div class="tiny mute">${esc(cap(j))}${win===i?' · WINNER':''}</div></div>`).join('')}</div>`;
     const table=(A,B)=>{const ks=Object.keys(A).filter(k=>k in B).slice(0,14);return ks.length?ks.map(k=>`<div class="tp"><b>${esc(A[k])}</b><span>${esc(nice(k))}</span><b>${esc(B[k])}</b></div>`).join(''):''};
     if(a.kind==='tracer'){
       const T=await Promise.allSettled(J.map(j=>api('get_shot_tracer',{jobId:j.jobId})));if(T.some(x=>x.status!=='fulfilled')){res.innerHTML=`<p class="err">${esc((T.find(x=>x.status!=='fulfilled').reason||{}).message||'Could not load a tracer.')}</p>`;return}
@@ -758,11 +794,11 @@ V.swing=v=>{
 V.more=v=>{
   const direct=CFG.mode==='direct',by=Object.entries(S.spend.by).sort((a,b)=>b[1]-a[1]);
   const L=level();
-  v.innerHTML=`<h1>More</h1>
+  v.innerHTML=`${hd('More','more')}
   <h2>Player card</h2><div class="card"><label style="margin-top:0">Name or gamer tag</label><input id="nm" maxlength="14" placeholder="What your crew calls you" value="${esc(S.name)}">
     <div class="row" style="margin-top:12px"><b class="grow">LV ${L.i+1} · ${esc(L.name)}</b><span class="small mute">${S.xp||0} XP</span></div><div class="xp"><i style="width:${L.into/4}%"></i></div>
     <p class="tiny mute">${400-L.into} XP to the next level. You earn it for holes played, pars, birdies, one-putts, green reads, swing analysis and battle wins.</p>
-    <div class="badges">${Object.entries(BADGES).map(([k,b])=>`<div class="badge ${S.badges[k]?'got':''}"><b>${esc(b[0])}</b>${esc(b[1])}</div>`).join('')}</div>
+    <div class="badges">${Object.entries(BADGES).map(([k,b])=>`<div class="badge ${S.badges[k]?'got':''}">${bicon(k)}<b>${esc(b[0])}</b>${esc(b[1])}</div>`).join('')}</div>
     ${S.crew.length?`<label>Crew (tap to remove)</label><div class="row wrap">${S.crew.map((n,i)=>`<button class="chip" data-crew="${i}">${esc(n)} ✕</button>`).join('')}</div>`:''}</div>
   <h2>Your game</h2><div class="card">
     <div class="row"><div class="grow"><label>Handicap Index</label><input id="hcp" inputmode="decimal" placeholder="e.g. 14.2" value="${esc(S.hcp)}"></div><div class="grow"><label>Driver carry (yd)</label><input id="drv" inputmode="numeric" placeholder="e.g. 240" value="${esc(S.driver)}"></div></div>
