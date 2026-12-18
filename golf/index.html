@@ -177,6 +177,23 @@ body{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg
 @keyframes grow{from{width:0}}
 .crown{font-size:10px;font-style:normal;background:#ffd23a;color:#0b1410;padding:2px 7px;border-radius:99px;margin-left:6px;vertical-align:middle}
 @media(prefers-reduced-motion:reduce){.rci span,.rct{animation-duration:.01s}.bar i,.rc{animation:none}}
+/* breakdown player */
+.bdv{display:flex;gap:8px;justify-content:center}
+.bdw{position:relative;aspect-ratio:var(--ar,.5625);width:min(100%,calc(62vh*var(--ar,.5625)));border-radius:16px;overflow:hidden;background:#000;box-shadow:0 0 0 1.5px rgba(182,242,74,.3),0 10px 30px rgba(0,0,0,.4)}
+.bdv.two .bdw{flex:1;min-width:0;width:auto}
+.bdw video,.bdw canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.bdw video{object-fit:fill}.bdw canvas{pointer-events:none;touch-action:none}
+.bdtag{position:absolute;left:8px;bottom:8px;background:var(--pc);color:#0a0f0c;font-weight:900;font-size:12px;padding:3px 10px;border-radius:99px}
+.bdload{position:absolute;left:8px;right:8px;top:8px;background:rgba(0,0,0,.72);backdrop-filter:blur(6px);padding:8px 10px;border-radius:12px;font-size:13px}
+.bdr{width:100%;margin:12px 0 6px;accent-color:var(--acc)}
+.bdc{gap:8px}.bdchips{gap:6px;margin-top:8px;align-items:center;flex-wrap:wrap}.bdchips>.tiny{width:44px;flex:none}
+.bd .jchip.on{background:var(--acc);color:#0a0f0c;border-color:var(--acc);opacity:1;animation:none}
+.bdt{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:14px}
+.bdtile{border-radius:14px;padding:10px 12px;background:rgba(255,255,255,.04);border:1.5px solid var(--line)}
+.bdtile b{display:block;font-size:20px;margin:2px 0 3px}
+.bdtile.g{border-color:rgba(182,242,74,.55)}.bdtile.g b{color:#b6f24a}
+.bdtile.y{border-color:rgba(255,166,58,.55)}.bdtile.y b{color:#ffa63a}
+.bdtile.r{border-color:rgba(255,79,109,.55)}.bdtile.r b{color:#ff4f6d}
 </style>
 </head>
 <body>
@@ -734,7 +751,7 @@ function recapHTML(r){
   const clips=S.swings.filter(s=>s.round===r.started);
   return `${head}${pointsHTML(r)}${table}<h2>${multi?'Tale of the tape':'Your numbers'}</h2><div class="card">${tape}</div>
     <h2>Green reading report</h2><div class="card">${readReport(r,Ts)}</div>
-    ${clips.length?`<h2>Clips from this round</h2><div class="list">${clips.map(s=>`<button data-clip="${esc(s.jobId)}"><b>${esc(s.who||'')} · ${s.kind==='tracer'?'Shot tracer':'Swing'}${s.hole?' · hole '+s.hole:''}</b><span class="mute small">${esc(s.club||'')}${s.score!=null?' · score '+esc(s.score):''}</span></button>`).join('')}</div>`:''}`}
+    ${clips.length?`<h2>Clips from this round</h2><div class="list">${clips.map(s=>`<button data-clip="${esc(s.id||s.jobId)}"><b>${esc(s.who||'')} · ${s.kind==='tracer'?'Shot tracer':'Swing'}${s.hole?' · hole '+s.hole:''}</b><span class="mute small">${esc(s.club||'')}${s.score!=null?' · score '+esc(s.score):''}</span></button>`).join('')}</div>`:''}`}
 V.card=v=>{
   const r=S.round,clip=e=>{const c=e.target.closest('button[data-clip]');if(c){openSwing=c.dataset.clip;go('swing');return true}};
   if(!r&&viewRec){const x=viewRec;v.innerHTML=`<button class="sm ghost" id="back">‹ Rounds</button><h1>${esc(x.name)}</h1><p class="mute">${esc(x.date)}${x.tee?' · '+esc(x.tee)+' tees':''}</p>${recapHTML(x.r)}<button class="pri" id="share" style="width:100%;margin-top:10px">Share ${x.r.players.length>1?'battle':'round'} card</button>`;
@@ -750,6 +767,153 @@ V.card=v=>{
   $('#fin',v).onclick=async()=>{if(await ask(`<b>Finish and save this ${multi?'battle':'round'}?</b>`,'Finish'))endRound()};
   $('#share',v).onclick=()=>doShare(r);
 };
+
+/* ---------- BREAKDOWN: on-device video analysis (MediaPipe Pose, Apache 2.0). The video and the pose data never leave the phone. ---------- */
+const MPU='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14',MPM='https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task';
+const jid=s=>s.id||s.jobId;
+let vdbp=null;const vmem=new Map();
+function vdb(){return vdbp||(vdbp=new Promise(res=>{try{const r=indexedDB.open('pinhigh-vid',1);r.onupgradeneeded=()=>r.result.createObjectStore('v');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}}))}
+async function vget(k){if(vmem.has(k))return vmem.get(k);const d=await vdb();if(!d)return null;return new Promise(res=>{try{const q=d.transaction('v').objectStore('v').get(k);q.onsuccess=()=>{if(q.result)vmem.set(k,q.result);res(q.result||null)};q.onerror=()=>res(null)}catch(e){res(null)}})}
+async function vput(k,val){vmem.set(k,val);const d=await vdb();if(!d)return false;return new Promise(res=>{try{const t=d.transaction('v','readwrite');t.objectStore('v').put(val,k);t.oncomplete=()=>res(true);t.onerror=()=>res(false)}catch(e){res(false)}})}
+async function vdel(k){vmem.delete(k);vmem.delete(k+':a');const d=await vdb();if(d)try{const s=d.transaction('v','readwrite').objectStore('v');s.delete(k);s.delete(k+':a')}catch(e){}}
+function vprune(){let n=0;for(const s of S.swings){if(!s.vid)continue;if(++n>12){vdel(s.vid);s.vid=null}}S.swings=S.swings.filter(s=>s.vid||s.jobId)}
+
+let PLp=null,PLts=0,anaQ=Promise.resolve();
+function poseModel(){return PLp||(PLp=(async()=>{const m=await import(MPU+'/vision_bundle.mjs');const fs=await m.FilesetResolver.forVisionTasks(MPU+'/wasm');
+  const o=d=>({baseOptions:{modelAssetPath:MPM,delegate:d},runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:.4,minPosePresenceConfidence:.4,minTrackingConfidence:.4});
+  try{return await m.PoseLandmarker.createFromOptions(fs,o('GPU'))}catch(e){return await m.PoseLandmarker.createFromOptions(fs,o('CPU'))}})().catch(e=>{PLp=null;throw new Error('Could not load the breakdown engine. Check your signal and try again.')}))}
+function loadVid(vid,url){return new Promise((res,rej)=>{vid.muted=true;vid.playsInline=true;vid.setAttribute('playsinline','');vid.preload='auto';vid.onloadeddata=()=>res();vid.onerror=()=>rej(new Error('This video will not play on this phone.'));vid.src=url;vid.load()})}
+function seekTo(vid,t){return new Promise(res=>{let to;const done=()=>{vid.removeEventListener('seeked',done);clearTimeout(to);res()};to=setTimeout(done,1500);vid.addEventListener('seeked',done);vid.currentTime=t})}
+function analyze(blob,onp){const run=async()=>{
+  const pl=await poseModel(),vid=document.createElement('video'),url=URL.createObjectURL(blob);
+  try{await loadVid(vid,url);const dur=Math.min(vid.duration||0,20);if(!dur||!isFinite(dur))throw new Error('Could not read the video length.');
+    const n=Math.min(240,Math.max(30,Math.round(dur*30))),dt=dur/n,F=[];
+    for(let i=0;i<=n;i++){const t=Math.min(i*dt,dur-0.02);await seekTo(vid,t);PLts+=34;let r=null;try{r=pl.detectForVideo(vid,PLts)}catch(e){}
+      const L=r&&r.landmarks&&r.landmarks[0];F.push({t:+t.toFixed(3),p:L?L.map(q=>[+q.x.toFixed(4),+q.y.toFixed(4),+(q.visibility??1).toFixed(2)]):null});if(onp&&i%4===0)onp(i/n)}
+    return {w:vid.videoWidth,h:vid.videoHeight,dur,F}}finally{URL.revokeObjectURL(url);vid.removeAttribute('src')}};
+  const p=anaQ.then(run);anaQ=p.catch(()=>{});return p}
+
+/* swing phases from the hand path: address, top, impact, finish */
+function phases(A){const F=A.F,n=F.length;let H=F.map(f=>f.p?{x:(f.p[15][0]+f.p[16][0])/2*A.w,y:(f.p[15][1]+f.p[16][1])/2*A.h}:null);
+  if(H.filter(Boolean).length<Math.max(10,n*.4))return null;
+  let last=H.find(Boolean);H=H.map(h=>last=h||last);
+  const raw=H.map((h,i)=>i?Math.hypot(h.x-H[i-1].x,h.y-H[i-1].y)/((F[i].t-F[i-1].t)||1e-3):0),sp=raw.map((_,i)=>{let s=0,c=0;for(let j=i-1;j<=i+1;j++)if(j>0&&j<n){s+=raw[j];c++}return c?s/c:0});
+  const mx=Math.max(...sp),thr=mx*.12,iF=sp.indexOf(mx);if(iF<3)return null;
+  let top=0;for(let i=1;i<iF;i++)if(H[i].y<H[top].y)top=i;
+  let a=top;while(a>0&&sp[a]<thr)a--;while(a>0&&sp[a]>=thr)a--;
+  const lim=Math.min(n-1,iF+Math.round(.2/((F[1].t-F[0].t)||.033)));let imp=Math.max(top+1,iF);for(let i=top+1;i<=lim;i++)if(H[i].y>H[imp].y)imp=i;
+  let f=imp+1;while(f<n-1&&sp[f]>=thr)f++;f=Math.min(n-1,f);
+  if(!(a<top&&top<imp&&imp<f))return null;const T=i=>F[i].t,bk=T(top)-T(a),dn=T(imp)-T(top);if(bk<.25||bk>3||dn<.08||dn>1)return null;
+  return {a,top,imp,fin:f,H}}
+const ang=(a,b,c)=>{const v1=[a.x-b.x,a.y-b.y],v2=[c.x-b.x,c.y-b.y],d=Math.hypot(...v1)*Math.hypot(...v2);return d?Math.acos(Math.max(-1,Math.min(1,(v1[0]*v2[0]+v1[1]*v2[1])/d)))*180/Math.PI:null};
+function metrics(A,P,hand){if(!P)return null;const F=A.F,pt=(i,k)=>F[i].p?{x:F[i].p[k][0]*A.w,y:F[i].p[k][1]*A.h}:null,mid=(i,j,k)=>{const p=pt(i,j),q=pt(i,k);return p&&q?{x:(p.x+q.x)/2,y:(p.y+q.y)/2}:null};
+  const spine=i=>{const s=mid(i,11,12),h=mid(i,23,24);return s&&h?Math.abs(Math.atan2(s.x-h.x,h.y-s.y)*180/Math.PI):null};
+  const sA=spine(P.a),sI=spine(P.imp),s0=mid(P.a,11,12),h0=mid(P.a,23,24),torso=s0&&h0?Math.hypot(s0.x-h0.x,s0.y-h0.y):null,n0=pt(P.a,0);
+  let drift=null;if(torso&&n0){drift=0;for(let i=P.a;i<=P.imp;i++){const q=pt(i,0);if(q)drift=Math.max(drift,Math.hypot(q.x-n0.x,q.y-n0.y)/torso)}}
+  const L=hand==='left'?[12,14,16]:[11,13,15],arm=F[P.top].p?ang(pt(P.top,L[0]),pt(P.top,L[1]),pt(P.top,L[2])):null;
+  const t=i=>F[i].t,back=t(P.top)-t(P.a),down=t(P.imp)-t(P.top);
+  return {tempo:down>0?back/down:null,back,down,spineA:sA,spineI:sI,spineD:sA!=null&&sI!=null?sI-sA:null,head:drift!=null?drift*100:null,inBox:drift!=null?drift<=.22:null,arm,torso,seen:F.filter(f=>f.p).length/F.length}}
+const BDROWS=[
+  ['Tempo',m=>m.tempo!=null?m.tempo.toFixed(1)+' : 1':'–',m=>m.tempo!=null?(Math.abs(m.tempo-3)<=.5?'g':Math.abs(m.tempo-3)<=1?'y':'r'):'',m=>m.tempo==null?'':m.tempo<2.5?'Quick from the top':m.tempo>3.5?'Long, slow backswing':'Tour rhythm (about 3 to 1)',m=>m.tempo!=null?-Math.abs(m.tempo-3):null],
+  ['Downswing',m=>m.down!=null?m.down.toFixed(2)+'s':'–',m=>m.down==null?'':m.down<=.35?'g':m.down<=.5?'y':'r',m=>'Top to impact. Tour players are near 0.3s',m=>m.down!=null?-m.down:null],
+  ['Head',m=>m.head==null?'–':m.inBox?'In the box':'Moved '+Math.round(m.head)+'%',m=>m.head==null?'':m.inBox?'g':m.head<=35?'y':'r',m=>'How far your head drifts, address to impact',m=>m.head!=null?-m.head:null],
+  ['Posture',m=>m.spineD==null?'–':Math.abs(m.spineD)<=5?'Held ±'+Math.round(Math.abs(m.spineD))+'°':(m.spineD<0?'Stood up ':'Dropped ')+Math.round(Math.abs(m.spineD))+'°',m=>m.spineD==null?'':Math.abs(m.spineD)<=5?'g':Math.abs(m.spineD)<=10?'y':'r',m=>'Spine angle, address vs impact. Best from down the line',m=>m.spineD!=null?-Math.abs(m.spineD):null],
+  ['Lead arm',m=>m.arm!=null?Math.round(m.arm)+'°':'–',m=>m.arm==null?'':m.arm>=160?'g':m.arm>=140?'y':'r',m=>'At the top. 180° is dead straight',m=>m.arm]];
+function fixFirst(m){if(!m)return'';const R=BDROWS.map(r=>({n:r[0],c:r[2](m),w:r[3](m)})),bad=R.find(r=>r.c==='r')||R.find(r=>r.c==='y');return bad?`${bad.n}: ${bad.w}`:'Clean swing. Film another and battle someone.'}
+
+/* drawing */
+const BONES=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28],[27,31],[28,32],[15,19],[16,20]];
+function lmAt(A,t){const F=A.F;if(!F.length)return null;let lo=0,hi=F.length-1;if(t<=F[0].t)return F[0].p;if(t>=F[hi].t)return F[hi].p;while(hi-lo>1){const m=(lo+hi)>>1;F[m].t<=t?lo=m:hi=m}
+  const a=F[lo],b=F[hi];if(!a.p||!b.p)return a.p||b.p;const k=(t-a.t)/((b.t-a.t)||1);return a.p.map((q,i)=>[q[0]+(b.p[i][0]-q[0])*k,q[1]+(b.p[i][1]-q[1])*k,Math.min(q[2],b.p[i][2])])}
+const fIdx=(A,t)=>{let i=0;while(i<A.F.length-1&&A.F[i+1].t<=t)i++;return i};
+function extLine(x,p,q,W,H,col,lw){const dx=q[0]-p[0],dy=q[1]-p[1],L=Math.hypot(dx,dy)||1,e=Math.max(W,H);x.strokeStyle=col;x.lineWidth=lw;x.beginPath();x.moveTo(p[0]-dx/L*e*.08,p[1]-dy/L*e*.08);x.lineTo(q[0]+dx/L*e*.08,q[1]+dy/L*e*.08);x.stroke()}
+function drawBD(x,W,H,it,t,o,dpr){x.clearRect(0,0,W,H);const A=it.A,P=it.P,col=it.col,s=dpr,sm=W/dpr<260;x.lineCap='round';x.lineJoin='round';
+  const C=q=>[q[0]*W,q[1]*H];
+  if(A&&P){const L=lmAt(A,t);
+    if(o.box&&A.F[P.a].p&&it.M&&it.M.torso){const n0=C(A.F[P.a].p[0]),hw=it.M.torso*.22/A.w*W,hh=it.M.torso*.22/A.h*H;
+      const cur=L?C(L[0]):n0,out=t>=A.F[P.a].t&&t<=A.F[P.imp].t+.05&&(Math.abs(cur[0]-n0[0])>hw||Math.abs(cur[1]-n0[1])>hh);
+      x.save();x.setLineDash([8*s,6*s]);x.lineWidth=2.5*s;x.strokeStyle=out?'#ff4f6d':'rgba(255,255,255,.85)';x.strokeRect(n0[0]-hw,n0[1]-hh,hw*2,hh*2);x.restore();
+      if(!sm||out){x.font=`800 ${11*s}px system-ui`;x.fillStyle=out?'#ff4f6d':'rgba(255,255,255,.9)';x.fillText(out?'HEAD OUT':'HEAD BOX',n0[0]-hw,n0[1]-hh-6*s)}}
+    if(o.trail){const i1=fIdx(A,t),i0=Math.max(P.a,i1-90);if(i1>i0){x.save();x.shadowColor=col;x.shadowBlur=14*s;for(let i=i0+1;i<=i1;i++){const a=P.H[i-1],b=P.H[i],k=(i-i0)/(i1-i0);x.globalAlpha=.15+.85*k;x.strokeStyle=col;x.lineWidth=(2+5*k)*s;x.beginPath();x.moveTo(a.x/A.w*W,a.y/A.h*H);x.lineTo(b.x/A.w*W,b.y/A.h*H);x.stroke()}x.restore()}}
+    if(L){const v=i=>L[i][2]>.3;
+      if(o.lines){if(v(11)&&v(12))extLine(x,C(L[11]),C(L[12]),W,H,'rgba(58,212,255,.95)',3*s);if(v(23)&&v(24))extLine(x,C(L[23]),C(L[24]),W,H,'rgba(255,79,163,.95)',3*s);
+        const sm=[(L[11][0]+L[12][0])/2,(L[11][1]+L[12][1])/2],hm=[(L[23][0]+L[24][0])/2,(L[23][1]+L[24][1])/2];
+        if(v(11)&&v(23)){const a=C(hm),b=C(sm);x.save();x.setLineDash([6*s,6*s]);extLine(x,a,b,W,H,'rgba(255,255,255,.9)',2.5*s);x.restore();
+          const deg=Math.round(Math.abs(Math.atan2((sm[0]-hm[0])*W,(hm[1]-sm[1])*H)*180/Math.PI));x.font=`800 ${13*s}px system-ui`;x.fillStyle='#fff';x.strokeStyle='rgba(0,0,0,.6)';x.lineWidth=4*s;const tx=a[0]+12*s,ty=a[1]+22*s;if(!sm){x.strokeText('SPINE '+deg+'°',tx,ty);x.fillText('SPINE '+deg+'°',tx,ty)}}}
+      if(o.skel){x.save();x.shadowColor=col;x.shadowBlur=10*s;x.strokeStyle=col;x.lineWidth=4*s;for(const [a,b] of BONES)if(v(a)&&v(b)){const p=C(L[a]),q=C(L[b]);x.beginPath();x.moveTo(p[0],p[1]);x.lineTo(q[0],q[1]);x.stroke()}x.restore();
+        x.fillStyle='#fff';for(const i of [0,11,12,13,14,15,16,23,24,25,26,27,28])if(v(i)){const p=C(L[i]);x.beginPath();x.arc(p[0],p[1],(i===0?5:3.5)*s,0,7);x.fill()}}}
+    const ph=[['ADDRESS',P.a],['TOP',P.top],['IMPACT',P.imp],['FINISH',P.fin]].find(q=>Math.abs(A.F[q[1]].t-t)<.07);
+    if(ph){const z=sm?.6:1;x.font=`900 ${20*z*s}px system-ui`;const w=x.measureText(ph[0]).width+24*z*s;x.fillStyle=col;x.beginPath();x.roundRect?x.roundRect(8*s,8*s,w,34*z*s,17*z*s):x.rect(8*s,8*s,w,34*z*s);x.fill();x.fillStyle='#0a0f0c';x.fillText(ph[0],8*s+12*z*s,8*s+24*z*s)}}
+  if(it.tr&&it.tr.length>1){const T=it.tr,timed=T.every(p=>p.t!=null),pts=timed?T.filter(p=>p.t<=t):T;if(pts.length>1){x.save();x.shadowColor=col;x.shadowBlur=18*s;x.strokeStyle=col;x.lineWidth=5*s;x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p.x*W,p.y*H):x.moveTo(p.x*W,p.y*H));x.stroke();x.restore();
+    const e=pts[pts.length-1];x.fillStyle='#fff';x.beginPath();x.arc(e.x*W,e.y*H,6*s,0,7);x.fill()}}
+  for(const d of it.draw||[]){const a=[d.a[0]*W,d.a[1]*H],b=[d.b[0]*W,d.b[1]*H];x.save();x.strokeStyle='#ffe14a';x.lineWidth=3.5*s;x.shadowColor='#000';x.shadowBlur=4*s;x.beginPath();
+    if(d.k==='circle'){x.arc(a[0],a[1],Math.hypot(b[0]-a[0],b[1]-a[1]),0,7)}else{x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1])}x.stroke();x.restore()}}
+
+/* tracer points with times, normalized 0..1 */
+function tracePts(o,w,h){let best=null;const walk=(v,d)=>{if(!v||typeof v!=='object'||d>6)return;if(Array.isArray(v)&&v.length>=3){const P=v.map(p=>{if(Array.isArray(p)&&typeof p[0]==='number'&&typeof p[1]==='number')return{x:p[0],y:p[1],t:typeof p[2]==='number'?p[2]:null};
+      if(p&&typeof p==='object'&&typeof p.x==='number'&&typeof p.y==='number'){const ms=p.timeMs??p.tMs??p.ms;return{x:p.x,y:p.y,t:ms!=null?ms/1000:(p.t??p.time??p.timeS??p.timeSec??p.seconds??null)}}return null});
+      if(P.every(Boolean)&&(!best||P.length>best.length))best=P}for(const x of Object.values(v))walk(x,d+1)};walk(o,0);
+  if(best&&best.some(p=>p.x>1.5||p.y>1.5)&&w&&h)best=best.map(p=>({...p,x:p.x/w,y:p.y/h}));if(best&&best.some(p=>p.t==null))best=best.map(p=>({x:p.x,y:p.y,t:null}));return best}
+
+/* the player: one clip, or two synced at address, top, impact and finish */
+function bdPlayer(host,items){
+  const multi=items.length>1;
+  host.innerHTML=`<div class="bd"><div class="bdv${multi?' two':''}">${items.map((it,i)=>`<div class="bdw" data-i="${i}"><video playsinline muted preload="auto"></video><canvas></canvas>${multi?`<div class="bdtag" style="--pc:${it.col}">${esc(it.name)}</div>`:''}<div class="bdload" hidden></div></div>`).join('')}</div>
+    <input type="range" class="bdr" min="0" max="1000" value="0" aria-label="Scrub">
+    <div class="row bdc"><button class="sm" data-a="back" aria-label="Back one frame">◀︎</button><button class="pri grow" data-a="play">▶ Play</button><button class="sm" data-a="fwd" aria-label="Forward one frame">▶︎</button></div>
+    <div class="row bdchips"><span class="tiny mute">SPEED</span>${[[1,'1x'],[.5,'½'],[.25,'¼'],[.1,'Super slo']].map(([r,l])=>`<button class="jchip${r===.25?' on':''}" data-rate="${r}">${l}</button>`).join('')}</div>
+    <div class="row bdchips" data-ph hidden><span class="tiny mute">JUMP</span>${['Address','Top','Impact','Finish'].map((l,i)=>`<button class="jchip" data-ph="${i}">${l}</button>`).join('')}</div>
+    <div class="row bdchips"${items[0].job&&items[0].job.kind==='tracer'?' hidden':''}><span class="tiny mute">SHOW</span>${[['skel','Skeleton'],['trail','Hand path'],['lines','Lines'],['box','Head box']].map(([k,l])=>`<button class="jchip on" data-o="${k}">${l}</button>`).join('')}</div>
+    <div class="row bdchips"><span class="tiny mute">DRAW</span><button class="jchip" data-t="line">Line</button><button class="jchip" data-t="circle">Circle</button><button class="jchip" data-a="clear">Clear</button><button class="jchip" data-a="snap">📸 Save frame</button></div></div>`;
+  const W=[...host.querySelectorAll('.bdw')],V=W.map(w=>w.querySelector('video')),Cv=W.map(w=>w.querySelector('canvas')),rng=host.querySelector('.bdr'),pb=host.querySelector('[data-a="play"]');
+  const o={skel:true,trail:true,lines:true,box:true};let rate=.25,tool=null,playing=false,drag=null,urls=[];
+  items.forEach((it,i)=>{it.draw=it.draw||[];const u=URL.createObjectURL(it.blob);urls.push(u);V[i].src=u;V[i].muted=true;V[i].onloadedmetadata=()=>{W[i].style.setProperty('--ar',(V[i].videoWidth||9)/(V[i].videoHeight||16));fit()}});
+  const knots=it=>{const d=it.v.duration||it.A?.dur||1;if(multi&&it.P&&items.every(x=>x.P)){const k=[0,...[it.P.a,it.P.top,it.P.imp,it.P.fin].map(i=>it.A.F[i].t),d];for(let i=1;i<k.length;i++)if(k[i]<=k[i-1])k[i]=k[i-1]+.01;return k}return[0,d]};
+  items.forEach((it,i)=>it.v=V[i]);
+  const K=()=>items.map(knots),toT=(u,k)=>{const s=Math.min(k.length-2,Math.max(0,Math.floor(u)));return k[s]+(k[s+1]-k[s])*Math.min(1,Math.max(0,u-s))},toU=(t,k)=>{for(let s=0;s<k.length-1;s++)if(t<=k[s+1]||s===k.length-2)return s+Math.min(1,Math.max(0,(t-k[s])/((k[s+1]-k[s])||1)));return k.length-1};
+  const setU=u=>{const k=K();V.forEach((v,i)=>{const t=toT(u,k[i]);if(isFinite(t))v.currentTime=Math.min(t,(v.duration||t)-.01)})};
+  const curU=()=>toU(V[0].currentTime,K()[0]),umax=()=>K()[0].length-1;
+  function fit(){Cv.forEach((c,i)=>{const r=W[i].getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);c.width=Math.round(r.width*d);c.height=Math.round(r.height*d)})}
+  addEventListener('resize',fit);
+  const stop=()=>{playing=false;V.forEach(v=>v.pause());pb.textContent='▶ Play'};
+  pb.onclick=()=>{if(playing)return stop();if(curU()>=umax()-.001)setU(0);playing=true;pb.textContent='❚❚ Pause';V.forEach(v=>{v.playbackRate=rate;v.play().catch(()=>{})})};
+  host.onclick=e=>{const b=e.target.closest('button');if(!b||!host.contains(b))return;
+    if(b.dataset.rate){rate=+b.dataset.rate;host.querySelectorAll('[data-rate]').forEach(x=>x.classList.toggle('on',x===b));V.forEach(v=>v.playbackRate=rate)}
+    else if(b.dataset.o){o[b.dataset.o]=!o[b.dataset.o];b.classList.toggle('on',o[b.dataset.o])}
+    else if(b.dataset.ph!=null&&b.dataset.ph!==''){stop();const p=+b.dataset.ph,it=items[0];if(multi&&K()[0].length>2)setU(p+1);else if(it.P){V[0].currentTime=it.A.F[[it.P.a,it.P.top,it.P.imp,it.P.fin][p]].t}}
+    else if(b.dataset.t){tool=tool===b.dataset.t?null:b.dataset.t;host.querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('on',x.dataset.t===tool));Cv.forEach(c=>c.style.pointerEvents=tool?'auto':'none')}
+    else if(b.dataset.a==='clear'){items.forEach(it=>it.draw=[])}
+    else if(b.dataset.a==='back'||b.dataset.a==='fwd'){stop();const d=b.dataset.a==='fwd'?1/30:-1/30;const t=Math.max(0,Math.min((V[0].duration||1)-.01,V[0].currentTime+d));setU(toU(t,K()[0]))}
+    else if(b.dataset.a==='snap')snap()};
+  rng.oninput=()=>{stop();setU(rng.value/1000*umax())};
+  Cv.forEach((c,i)=>{const nz=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]};
+    c.onpointerdown=e=>{if(!tool)return;e.preventDefault();c.setPointerCapture(e.pointerId);drag={k:tool,a:nz(e),b:nz(e)};items[i].draw.push(drag)};
+    c.onpointermove=e=>{if(drag){drag.b=nz(e)}};c.onpointerup=()=>{if(drag&&Math.hypot(drag.b[0]-drag.a[0],drag.b[1]-drag.a[1])<.01)items[i].draw.pop();drag=null}});
+  async function snap(){const ws=V.map(v=>v.videoWidth||720),hs=V.map(v=>v.videoHeight||1280),h=Math.min(...hs,1280),sc=hs.map(x=>h/x),tw=ws.reduce((s,w,i)=>s+w*sc[i],0),c=document.createElement('canvas');c.width=Math.round(tw);c.height=Math.round(h+64);const x=c.getContext('2d');
+    x.fillStyle='#0a0f0c';x.fillRect(0,0,c.width,c.height);let ox=0;V.forEach((v,i)=>{const w=ws[i]*sc[i];x.drawImage(v,ox,0,w,h);x.save();x.translate(ox,0);drawBD(x,w,h,items[i],v.currentTime,o,h/640);x.restore();ox+=w});
+    x.fillStyle='#b6f24a';x.font='900 30px system-ui';x.fillText('PIN HIGH',20,h+44);x.fillStyle='#fff';x.font='700 22px system-ui';x.textAlign='right';x.fillText(items.map(it=>it.name).join(' vs '),c.width-20,h+42);
+    c.toBlob(async b=>{if(!b)return toast('Could not save the frame.');const f=new File([b],'pin-high-swing.png',{type:'image/png'});try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Pin High swing'});return}}catch(e){if(e.name==='AbortError')return}const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='pin-high-swing.png';a.click()},'image/png')}
+  let lastSync=0;
+  function loop(ts){if(!host.isConnected){urls.forEach(u=>URL.revokeObjectURL(u));removeEventListener('resize',fit);V.forEach(v=>{v.pause();v.removeAttribute('src')});return}
+    const k=K();if(playing&&multi&&ts-lastSync>120&&k[0].length>2){lastSync=ts;const u=toU(V[0].currentTime,k[0]);const s=Math.min(k[0].length-2,Math.floor(u));for(let i=1;i<V.length;i++){const want=toT(u,k[i]),seg0=k[0][s+1]-k[0][s],seg1=k[i][s+1]-k[i][s];V[i].playbackRate=Math.min(4,Math.max(.0625,rate*seg1/(seg0||1)));if(Math.abs(V[i].currentTime-want)>.15)V[i].currentTime=want}}
+    if(playing&&V[0].ended)stop();
+    if(!playing&&!rng.matches(':active'))rng.value=Math.round(curU()/umax()*1000);else if(playing)rng.value=Math.round(curU()/umax()*1000);
+    Cv.forEach((c,i)=>drawBD(c.getContext('2d'),c.width,c.height,items[i],V[i].currentTime,o,c.width/(W[i].getBoundingClientRect().width||c.width)));
+    requestAnimationFrame(loop)}
+  requestAnimationFrame(loop);
+  const api2={items,ready(){host.querySelector('[data-ph]').hidden=!items.every(it=>it.P);fit()},load(i,msg){const l=W[i].querySelector('.bdload');l.hidden=!msg;l.innerHTML=msg||''}};
+  return api2}
+
+/* load a clip's video + pose, then fill the stat tiles */
+async function bdItem(job,i){const rec=await vget(job.vid);if(!rec||!rec.blob)return null;return {job,blob:rec.blob,col:PC[i%4],name:job.who||myName(),A:null,P:null,M:null}}
+async function bdPose(it,pl,i){if(it.job.kind==='tracer')return;let A=await vget(it.job.vid+':a');
+  if(!A){pl.load(i,'<span class="spin"></span>Reading the swing 0%');try{A=await analyze(it.blob,p=>pl.load(i,`<span class="spin"></span>Reading the swing ${Math.round(p*100)}%`));vput(it.job.vid+':a',A)}catch(e){pl.load(i,`<span class="err">${esc(e.message)}</span>`);return}}
+  it.A=A;it.P=phases(A);it.M=metrics(A,it.P,it.job.hand);pl.load(i,'')}
+function tilesHTML(m){if(!m)return'';return `<div class="bdt">${BDROWS.map(r=>`<div class="bdtile ${r[2](m)}"><div class="tiny mute">${r[0].toUpperCase()}</div><b>${esc(r[1](m))}</b><div class="tiny">${esc(r[3](m))}</div></div>`).join('')}</div><p class="small" style="margin:10px 0 0"><b style="color:var(--acc)">Fix first.</b> ${esc(fixFirst(m))}</p>`}
+function bdBattle(a,b){if(!a.M||!b.M)return'';let w=[0,0];const rows=BDROWS.map(r=>{const x=r[4](a.M),y=r[4](b.M);let win=null;if(x!=null&&y!=null&&Math.abs(x-y)>1e-6){win=x>y?0:1;w[win]++}
+    return `<div class="tp"><b style="${win===0?'color:'+a.col:''}">${esc(r[1](a.M))}</b><span>${r[0]}</span><b style="${win===1?'color:'+b.col:''}">${esc(r[1](b.M))}</b></div>`}).join('');
+  const lead=w[0]===w[1]?'Breakdown battle: dead even, '+w[0]+' to '+w[1]+'.':`${esc((w[0]>w[1]?a:b).name)} wins the breakdown ${Math.max(...w)} to ${Math.min(...w)}.`;
+  return `<h2>Tale of the tape</h2><p class="small" style="margin-top:0"><b>${lead}</b></p>${rows}<p class="tiny mute">Measured on this phone from the video. Film both players from the same spot for a fair fight.</p>`}
 
 /* ---------- SWING ---------- */
 const HIDE=/^(terms|usage|agentGuidance|jobId|next|dataUse|notes?|method|license.*|.*LicenseUrl|providerRecorded)$/;
@@ -772,57 +936,79 @@ function findPath(o,d=0){if(!o||typeof o!=='object'||d>6)return null;
 function nums(o,pre='',out={},d=0){if(!o||typeof o!=='object'||Array.isArray(o)||d>2)return out;for(const [k,val] of Object.entries(o)){if(HIDE.test(k))continue;if(typeof val==='number')out[pre+k]=val;else nums(val,pre+k+' ',out,d+1)}return out}
 V.swing=v=>{
   const r=S.round,people=r?r.players.map(p=>p.name):[myName(),...S.crew],nice=k=>k.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/_/g,' ');
-  const label=s=>`${esc(s.who||myName())} · ${s.kind==='tracer'?'Shot tracer':'Swing'}${s.club?' · '+esc(s.club):''}`;
-  v.innerHTML=`${hd('Swing lab','swing')}<p class="mute">Film a swing for a score, your biggest fix and drills. Film a shot for a ball tracer. Then go head to head.</p>
+  const label=s=>`${esc(s.who||myName())} · ${s.kind==='tracer'?'Shot tracer':'Swing'}${s.club?' · '+esc(s.club):''}${s.vid?' · 🎥':''}`;
+  v.innerHTML=`${hd('Swing lab','swing')}<p class="mute">Film a swing and watch it back with your skeleton, hand path, head box and tempo drawn on the video. Film a shot to trace the ball. Then put two swings side by side.</p>
   <div class="card">
     <label style="margin-top:0">Mode</label><div class="row"><button class="grow sm sel" id="mA">Swing analysis</button><button class="grow sm" id="mT">Shot tracer</button></div>
     <label>Whose is it?</label><select id="who">${people.map(n=>`<option>${esc(n)}</option>`).join('')}</select>
     <div id="opts"><div class="row"><div class="grow"><label>Camera</label><select id="view2"><option value="down_the_line">Down the line</option><option value="face_on">Face on</option></select></div><div class="grow"><label>Hand</label><select id="hand"><option value="right">Right</option><option value="left">Left</option></select></div></div>
     <label>Club</label><select id="club">${['driver','3w','5w','hybrid','4i','5i','6i','7i','8i','9i','pw','gw','sw','lw'].map(c=>`<option ${c==='7i'?'selected':''}>${c}</option>`).join('')}</select></div>
     <input type="file" id="cam" accept="video/*" capture="environment" hidden>
-    <label class="row" style="text-transform:none;font-size:13px;letter-spacing:0;gap:10px;align-items:flex-start"><input type="checkbox" id="ok" style="width:22px;min-height:22px;flex:none;margin-top:2px"><span>The person in this video agrees that GolfKit (Grassy) keeps it and its results and may use them to improve its models. If they are under 18, a parent has said OK. It can be deleted afterward.</span></label>
-    <button class="pri" id="film" style="width:100%;margin-top:12px">● Film it now</button><p class="tiny mute" style="text-align:center;margin:10px 0 0">One swing, 3 to 10 seconds, whole body in frame. It sends itself when you stop recording.</p>
-    <details style="margin-top:8px"><summary class="small">Use a saved video instead</summary><input type="file" id="file" accept="video/mp4,video/quicktime,video/webm" style="margin-top:8px"><button id="go2" style="width:100%;margin-top:8px">Analyze saved video</button></details><div id="st" class="small mute" style="margin-top:8px"></div></div>
+    <button class="pri" id="film" style="width:100%;margin-top:14px">● Film it now</button><p class="tiny mute" style="text-align:center;margin:10px 0 0">One swing, 3 to 10 seconds, whole body in frame. The breakdown starts the second you stop recording, right on this phone.</p>
+    <label class="row" style="text-transform:none;font-size:13px;letter-spacing:0;gap:10px;align-items:flex-start;margin-top:14px"><input type="checkbox" id="ok" style="width:22px;min-height:22px;flex:none;margin-top:2px"><span><b>Also send to GolfKit</b> for a Swing Score, findings and drills (about 5 cents). GolfKit (Grassy) keeps the video and may use it to improve its models. Under 18 needs a parent's OK. <span class="mute" id="okt">Optional. The breakdown works without it.</span></span></label>
+    <details style="margin-top:8px"><summary class="small">Use a saved video instead</summary><input type="file" id="file" accept="video/mp4,video/quicktime,video/webm" style="margin-top:8px"><button id="go2" style="width:100%;margin-top:8px">Break down saved video</button></details><div id="st" class="small mute" style="margin-top:8px"></div></div>
   <div id="res2"></div>
   ${S.swings.length?`<div class="row"><h2 class="grow">Clips</h2>${S.swings.length>1?'<button class="sm" id="cmp">Compare two</button>':''}</div><p class="small mute" id="cmpmsg" hidden>Pick two clips of the same kind.</p><div class="list">${S.swings.map((s,i)=>`<button data-j="${i}"><b>${label(s)}</b><span class="mute small">${esc(s.date)}${s.hole?' · hole '+s.hole:''}${s.course?' · '+esc(s.course):''}${s.score!=null?' · score '+esc(s.score):''}</span></button>`).join('')}</div>`:''}
   <p class="tiny mute">Tips: prop the phone still, hip height, 10 to 15 feet away. Down the line means behind you looking at the target. For a battle, film both players from the same spot. Putting strokes are not analyzed.</p>`;
   let mode='swing',cmp=false,first=null,camFile=null;
-  $('#film',v).onclick=()=>{if(!$('#ok',v).checked)return toast('Tick the consent box first.');$('#cam',v).value='';$('#cam',v).click()};
+  const needGK=()=>mode==='tracer'||$('#ok',v).checked;
+  $('#film',v).onclick=()=>{if(mode==='tracer'&&!$('#ok',v).checked)return toast('Shot tracer runs on GolfKit. Tick the box first.');$('#cam',v).value='';$('#cam',v).click()};
   $('#cam',v).onchange=e=>{const f=e.target.files[0];if(f){camFile=f;$('#go2',v).onclick()}};const st=$('#st',v),res=$('#res2',v);
-  const setM=m=>{mode=m;$('#mA',v).classList.toggle('sel',m==='swing');$('#mT',v).classList.toggle('sel',m==='tracer');$('#opts',v).hidden=m==='tracer'};
+  const setM=m=>{mode=m;$('#mA',v).classList.toggle('sel',m==='swing');$('#mT',v).classList.toggle('sel',m==='tracer');$('#opts',v).hidden=m==='tracer';$('#okt',v).textContent=m==='tracer'?'Required for shot tracer.':'Optional. The breakdown works without it.'};
   $('#mA',v).onclick=()=>setM('swing');$('#mT',v).onclick=()=>setM('tracer');
   const sleep=ms=>new Promise(r=>setTimeout(r,ms)),up=()=>res.scrollIntoView({behavior:'smooth',block:'start'});
-  async function show(job){
-    res.innerHTML='<p class="mute"><span class="spin"></span>Loading results</p>';up();
-    const del=`<button class="ghost sm" id="del" style="margin-top:12px">Delete this clip from GolfKit</button>`;
-    const bindDel=()=>{$('#del',res).onclick=async()=>{if(!await ask('<b>Delete this video and its results?</b>','Delete'))return;try{await api('delete_swing_analysis',{jobId:job.jobId});S.swings=S.swings.filter(x=>x.jobId!==job.jobId);save();render();toast('Deleted')}catch(e){toast(e.message)}}};
-    if(job.kind==='tracer'){try{const t=await api('get_shot_tracer',{jobId:job.jobId});res.innerHTML=`<div class="card gen"><h2 style="margin-top:0">${label(job)}</h2>${gen(t)}${del}</div>`;bindDel()}catch(e){res.innerHTML=`<p class="err">${esc(e.message)}</p>`}return}
+  const delBtn=job=>`<button class="ghost sm" data-del style="margin-top:12px">Delete this clip${job.jobId?' (here and on GolfKit)':''}</button>`;
+  const bindDel=(job,el)=>{const b=$('[data-del]',el);if(b)b.onclick=async()=>{if(!await ask('<b>Delete this video and its results?</b>','Delete'))return;try{if(job.jobId)await api('delete_swing_analysis',{jobId:job.jobId});if(job.vid)vdel(job.vid);S.swings=S.swings.filter(x=>jid(x)!==jid(job));save();render();toast('Deleted')}catch(e){toast(e.message)}}};
+  async function breakdown(jobs,host){
+    const its=(await Promise.all(jobs.map((j,i)=>j.vid?bdItem(j,i):null)));if(its.some(x=>!x)){host.innerHTML='';return null}
+    host.innerHTML=`<div class="card"><div class="row" style="align-items:center"><h2 class="grow" style="margin:0">${jobs.length>1?'Side by side':'Video breakdown'}</h2><span class="pill">ON THIS PHONE</span></div><div data-pl style="margin-top:10px"></div><div data-tl></div></div>`;
+    const pl=bdPlayer($('[data-pl]',host),its);
+    if(jobs[0].kind!=='tracer'){await Promise.all(its.map((it,i)=>bdPose(it,pl,i)));if(!host.isConnected)return pl;pl.ready();
+      const miss='<p class="small" style="margin-top:12px">The skeleton is on, but I could not lock the swing phases on '+(its.length>1?'one of these clips':'this clip')+', so there are no numbers. Film one full swing, phone still, whole body and hands in frame.</p>';
+      $('[data-tl]',host).innerHTML=its.length>1?(its.every(x=>x.M)?bdBattle(its[0],its[1]):miss):its[0].M?tilesHTML(its[0].M)+'<p class="tiny mute" style="margin-top:8px">Angles come from a 2D video, so camera angle matters. Same spot, same height, every time.</p>':miss;
+      if(its.length===1&&its[0].M&&jobs[0].who===myName()&&!S.badges.breakdown){S.badges.breakdown=Date.now();S.xp=(S.xp||0)+15;save();toast('Breakdown done. +15 XP')}}
+    return pl}
+  async function gk(job,host,pl){
+    if(!job.jobId){host.innerHTML=`<div class="card"><p class="small mute" style="margin:0">${job.kind==='tracer'?'':'Breakdown only. For a Swing Score, findings and drills from GolfKit, tick the GolfKit box before you film.'}</p>${delBtn(job)}</div>`;bindDel(job,host);return}
+    host.innerHTML='<p class="mute"><span class="spin"></span>Loading GolfKit results</p>';
+    if(job.kind==='tracer'){try{const t=await api('get_shot_tracer',{jobId:job.jobId});const vv=pl&&pl.items[0].v,tp=tracePts(t,vv&&vv.videoWidth,vv&&vv.videoHeight);if(pl&&tp)pl.items[0].tr=tp;
+        host.innerHTML=`<div class="card gen"><h2 style="margin-top:0">${label(job)}</h2>${pl&&tp?'<p class="small" style="color:var(--acc)">Ball flight drawn on the video above. Hit play.</p>':''}${gen(t)}${delBtn(job)}</div>`;bindDel(job,host)}catch(e){host.innerHTML=`<p class="err">${esc(e.message)}</p>`}return}
     const [sc,fi,co,fr]=await Promise.allSettled(['get_swing_score','get_swing_findings','get_swing_coaching','get_swing_frames'].map(t=>api(t,{jobId:job.jobId})));
     const val=x=>x.status==='fulfilled'?x.value:null,s=val(sc);
-    if(!s&&!val(fi)){res.innerHTML=`<p class="err">${esc((sc.reason||{}).message||'Results are not ready.')}</p>`;return}
+    if(!s&&!val(fi)){host.innerHTML=`<p class="err">${esc((sc.reason||{}).message||'Results are not ready.')}</p>`;return}
     const score=scoreOf(s);if(score!=null){job.score=score;save()}
-    res.innerHTML=`<div class="card gen"><div class="pname" style="--pc:var(--acc)">${label(job)}</div>${score!=null?`<div class="big">${esc(score)}${s.grade?' · '+esc(s.grade):''}</div><div class="tiny mute">SWING SCORE</div>`:''}
-      ${val(co)?'<h2>Coaching</h2>'+gen(val(co)):''}${val(fi)?'<h2>Findings</h2>'+gen(val(fi)):''}${s?'<h2>Score breakdown</h2>'+gen(s):''}${val(fr)?'<h2>Key frames</h2>'+gen(val(fr)):''}${del}</div>`;bindDel();
-  }
+    host.innerHTML=`<div class="card gen"><div class="pname" style="--pc:var(--acc)">${label(job)} · GolfKit</div>${score!=null?`<div class="big">${esc(score)}${s.grade?' · '+esc(s.grade):''}</div><div class="tiny mute">SWING SCORE</div>`:''}
+      ${val(co)?'<h2>Coaching</h2>'+gen(val(co)):''}${val(fi)?'<h2>Findings</h2>'+gen(val(fi)):''}${s?'<h2>Score breakdown</h2>'+gen(s):''}${val(fr)?'<h2>Key frames</h2>'+gen(val(fr)):''}${delBtn(job)}</div>`;bindDel(job,host)}
+  async function show(job,pending){
+    res.innerHTML=`<div data-bd></div><div data-gk></div>`;res.dataset.job=jid(job);up();
+    const gh=$('[data-gk]',res);if(pending)gh.innerHTML='<p class="mute small" data-pend></p>';
+    const pl=job.vid?breakdown([job],$('[data-bd]',res)):null;
+    if(!job.vid&&!job.jobId){res.innerHTML='<p class="err">This clip is gone from this phone.</p>';return}
+    if(pending)return pl;
+    gk(job,gh,await pl);return pl}
   async function compare(a,b){
     if(a.kind!==b.kind)return toast('Pick two swings or two tracers, not one of each.');
-    res.innerHTML='<p class="mute"><span class="spin"></span>Loading both clips</p>';up();const J=[a,b];
+    res.innerHTML='<div data-bd></div><div data-gk></div>';up();const J=[a,b],bd=$('[data-bd]',res),host=$('[data-gk]',res);
+    const plP=a.vid&&b.vid?breakdown(J,bd):null;
+    if(!a.jobId||!b.jobId){host.innerHTML=plP?'':'<p class="mute small">Neither clip has a video saved on this phone or a GolfKit result to compare.</p>';return}
+    host.innerHTML='<p class="mute"><span class="spin"></span>Loading GolfKit results</p>';
     const headRow=(vals,win,cap)=>`<div class="row" style="text-align:center;align-items:flex-start">${J.map((j,i)=>`<div class="grow" style="min-width:0"><div style="display:grid;place-items:center;margin-bottom:4px">${av(i,j.who||'Player '+(i+1),56)}</div><div class="pname" style="--pc:${PC[i]}">${esc(j.who||'Player '+(i+1))}</div><div class="big" style="color:${win===i?PC[i]:'#fff'}">${esc(vals[i]??'–')}</div><div class="tiny mute">${esc(cap(j))}${win===i?' · WINNER':''}</div></div>`).join('')}</div>`;
     const table=(A,B)=>{const ks=Object.keys(A).filter(k=>k in B).slice(0,14);return ks.length?ks.map(k=>`<div class="tp"><b>${esc(A[k])}</b><span>${esc(nice(k))}</span><b>${esc(B[k])}</b></div>`).join(''):''};
     if(a.kind==='tracer'){
-      const T=await Promise.allSettled(J.map(j=>api('get_shot_tracer',{jobId:j.jobId})));if(T.some(x=>x.status!=='fulfilled')){res.innerHTML=`<p class="err">${esc((T.find(x=>x.status!=='fulfilled').reason||{}).message||'Could not load a tracer.')}</p>`;return}
+      const T=await Promise.allSettled(J.map(j=>api('get_shot_tracer',{jobId:j.jobId})));if(T.some(x=>x.status!=='fulfilled')){host.innerHTML=`<p class="err">${esc((T.find(x=>x.status!=='fulfilled').reason||{}).message||'Could not load a tracer.')}</p>`;return}
       const D=T.map(x=>x.value),P=D.map(d=>findPath(d)),both=P[0]&&P[1];
-      res.innerHTML=`<div class="card"><h2 style="margin-top:0">Shot vs shot</h2>${headRow(['',''],null,j=>(j.hole?'Hole '+j.hole+' · ':'')+j.date)}
+      const pl=plP&&await plP;if(pl)pl.items.forEach((it,i)=>{const tp=tracePts(D[i],it.v.videoWidth,it.v.videoHeight);if(tp)it.tr=tp});
+      host.innerHTML=`<div class="card"><h2 style="margin-top:0">Shot vs shot</h2>${headRow(['',''],null,j=>(j.hole?'Hole '+j.hole+' · ':'')+j.date)}
         ${both?'<canvas id="ov" width="640" height="420" style="width:100%;border-radius:12px;background:#060b08;margin-top:10px"></canvas><p class="tiny mute">Both ball flights drawn from the same starting point. This only lines up if both clips were filmed from the same spot.</p>':'<p class="small mute">GolfKit did not return a drawable flight path for one of these, so the numbers are side by side instead.</p>'}
         ${table(nums(D[0]),nums(D[1]))}</div>${both?'':`<div class="row" style="align-items:flex-start">${D.map(d=>`<div class="grow gen" style="min-width:0">${gen(d)}</div>`).join('')}</div>`}`;
-      if(both){const c=$('#ov',res),x=c.getContext('2d'),N=P.map(p=>p.map(q=>({x:q.x-p[0].x,y:q.y-p[0].y}))),all=N.flat(),minX=Math.min(...all.map(q=>q.x)),maxX=Math.max(...all.map(q=>q.x)),minY=Math.min(...all.map(q=>q.y)),maxY=Math.max(...all.map(q=>q.y)),k=Math.min(580/((maxX-minX)||1),360/((maxY-minY)||1));
+      if(both){const c=$('#ov',host),x=c.getContext('2d'),N=P.map(p=>p.map(q=>({x:q.x-p[0].x,y:q.y-p[0].y}))),all=N.flat(),minX=Math.min(...all.map(q=>q.x)),maxX=Math.max(...all.map(q=>q.x)),minY=Math.min(...all.map(q=>q.y)),maxY=Math.max(...all.map(q=>q.y)),k=Math.min(580/((maxX-minX)||1),360/((maxY-minY)||1));
         N.forEach((p,i)=>{x.strokeStyle=PC[i];x.lineWidth=5;x.lineJoin='round';x.shadowColor=PC[i];x.shadowBlur=12;x.beginPath();p.forEach((q,n)=>{const X=30+(q.x-minX)*k,Y=30+(q.y-minY)*k;n?x.lineTo(X,Y):x.moveTo(X,Y)});x.stroke();const e=p[p.length-1];x.fillStyle=PC[i];x.beginPath();x.arc(30+(e.x-minX)*k,30+(e.y-minY)*k,8,0,7);x.fill()})}
       return}
     const R=await Promise.all(J.map(j=>Promise.allSettled(['get_swing_score','get_swing_frames'].map(t=>api(t,{jobId:j.jobId})))));
     const sc=R.map(x=>x[0].status==='fulfilled'?x[0].value:null),fr=R.map(x=>x[1].status==='fulfilled'?x[1].value:null),vals=sc.map(scoreOf);
     vals.forEach((s,i)=>{if(s!=null)J[i].score=s});save();
     const win=typeof vals[0]==='number'&&typeof vals[1]==='number'&&vals[0]!==vals[1]?(vals[0]>vals[1]?0:1):null;
-    res.innerHTML=`<div class="card"><h2 style="margin-top:0">Swing vs swing</h2>${headRow(vals,win,j=>j.club||'')}
+    host.innerHTML=`<div class="card"><h2 style="margin-top:0">Swing vs swing · GolfKit</h2>${headRow(vals,win,j=>j.club||'')}
       <p class="small mute" style="text-align:center;margin-top:10px">${win!=null?`${esc(J[win].who||'Player '+(win+1))} takes it by ${Math.abs(vals[0]-vals[1])}.`:vals[0]!=null&&vals[1]!=null?'Dead even.':'One of these has no score yet.'}</p>
       ${sc[0]&&sc[1]?table(nums(sc[0]),nums(sc[1])):''}</div>
       <h2>Key frames</h2><div class="row" style="align-items:flex-start">${fr.map(f=>`<div class="grow gen" style="min-width:0">${f?gen(f):'<p class="mute small">No frames.</p>'}</div>`).join('')}</div>`;
@@ -830,26 +1016,32 @@ V.swing=v=>{
   const cb=$('#cmp',v);if(cb)cb.onclick=()=>{cmp=!cmp;first=null;cb.classList.toggle('sel',cmp);$('#cmpmsg',v).hidden=!cmp;v.querySelectorAll('button[data-j]').forEach(x=>x.classList.remove('sel'))};
   v.onclick=e=>{const b=e.target.closest('button[data-j]');if(!b)return;const s=S.swings[+b.dataset.j];
     if(!cmp)return show(s);if(!first){first=s;b.classList.add('sel');return}if(first===s)return;b.classList.add('sel');compare(first,s);first=null;setTimeout(()=>v.querySelectorAll('button[data-j]').forEach(x=>x.classList.remove('sel')),600)};
-  if(openSwing){const s=S.swings.find(x=>x.jobId===openSwing);openSwing=null;if(s)show(s)}
+  if(openSwing){const s=S.swings.find(x=>jid(x)===openSwing||x.jobId===openSwing);openSwing=null;if(s)show(s)}
   $('#go2',v).onclick=async()=>{
-    const f=camFile||$('#file',v).files[0];camFile=null;if(!f)return toast('Choose a video first.');if(!$('#ok',v).checked)return toast('Tick the consent box first.');
-    const ct=['video/mp4','video/quicktime','video/webm'].includes(f.type)?f.type:'video/mp4',btn=$('#go2',v),fb=$('#film',v);btn.disabled=fb.disabled=true;let jobId=null;
+    const f=camFile||$('#file',v).files[0];camFile=null;if(!f)return toast('Choose a video first.');if(mode==='tracer'&&!$('#ok',v).checked)return toast('Shot tracer runs on GolfKit. Tick the box first.');
+    const ct=['video/mp4','video/quicktime','video/webm'].includes(f.type)?f.type:'video/mp4',btn=$('#go2',v),fb=$('#film',v),useGK=needGK();btn.disabled=fb.disabled=true;let jobId=null;
+    const who=$('#who',v).value,lid='loc_'+Date.now().toString(36),job={id:lid,vid:lid,jobId:null,kind:mode,club:mode==='tracer'?'':$('#club',v).value,hand:$('#hand',v).value,view:$('#view2',v).value,date:new Date().toLocaleString(),who,hole:r?r.cur:null,course:r?r.name:'',round:r?r.started:null};
+    if(!await vput(lid,{blob:f,t:Date.now()}))toast('This phone would not save the video, so it only lasts until you close the app.');
+    S.swings.unshift(job);vprune();S.swings=S.swings.slice(0,40);save();
+    const pl=show(job,useGK);
+    if(!useGK){btn.disabled=fb.disabled=false;return}
+    const pend=()=>$('[data-pend]',res),say=h=>{st.innerHTML=h;const p=pend();if(p&&res.dataset.job===lid)p.innerHTML=h};
     try{
-      st.innerHTML='<span class="spin"></span>Starting';
-      const a=mode==='tracer'?{contentType:ct,sizeBytes:f.size}:{contentType:ct,sizeBytes:f.size,view:$('#view2',v).value,handedness:$('#hand',v).value,club:$('#club',v).value};
+      say('<span class="spin"></span>GolfKit: starting');
+      const a=mode==='tracer'?{contentType:ct,sizeBytes:f.size}:{contentType:ct,sizeBytes:f.size,view:job.view,handedness:job.hand,club:job.club};
       const j=await api(mode==='tracer'?'start_shot_tracer':'start_swing_analysis',a);jobId=j.jobId;
-      st.innerHTML='<span class="spin"></span>Uploading video';
+      say('<span class="spin"></span>GolfKit: uploading video');
       let upl;
       if(CFG.mode==='server')upl=await fetch('api/upload',{method:'PUT',headers:{'X-Access-Code':S.code,'X-Upload-Url':j.upload.url,'X-Upload-Headers':JSON.stringify(j.upload.headers||{}),'Content-Type':ct},body:f});
-      else try{upl=await fetch(j.upload.url,{method:j.upload.method||'PUT',headers:j.upload.headers||{},body:f})}catch(e){throw new Error('Video upload is blocked from a browser-only install. Swing analysis needs the hosted version of this app (server.js). See the guide.')}
+      else try{upl=await fetch(j.upload.url,{method:j.upload.method||'PUT',headers:j.upload.headers||{},body:f})}catch(e){throw new Error('Video upload is blocked from a browser-only install. GolfKit analysis needs the hosted version of this app (server.js). See the guide.')}
       if(!upl.ok)throw new Error('Upload failed ('+upl.status+').');
-      const who=$('#who',v).value,job={jobId,kind:mode,club:mode==='tracer'?'':a.club,date:new Date().toLocaleString(),who,hole:r?r.cur:null,course:r?r.name:'',round:r?r.started:null};S.swings.unshift(job);S.swings=S.swings.slice(0,40);save();
-      if(mode==='tracer'){for(let i=0;i<40;i++){st.innerHTML='<span class="spin"></span>Tracing the ball';try{const t=await api('get_shot_tracer',{jobId});if(!t.status||/ready|done|complete|traced/i.test(t.status))break;if(/fail|untracked|error/i.test(t.status))break}catch(e){if(e.status!==409)throw e}await sleep(4000)}}
-      else for(let i=0;i<60;i++){const s=await api('get_swing_status',{jobId});const stt=String(s.status||'');st.innerHTML='<span class="spin"></span>Analyzing: '+esc(stt.replace(/_/g,' '));
+      job.jobId=jobId;save();
+      if(mode==='tracer'){for(let i=0;i<40;i++){say('<span class="spin"></span>GolfKit: tracing the ball');try{const t=await api('get_shot_tracer',{jobId});if(!t.status||/ready|done|complete|traced/i.test(t.status))break;if(/fail|untracked|error/i.test(t.status))break}catch(e){if(e.status!==409)throw e}await sleep(4000)}}
+      else for(let i=0;i<60;i++){const s=await api('get_swing_status',{jobId});const stt=String(s.status||'');say('<span class="spin"></span>GolfKit: '+esc(stt.replace(/_/g,' ')));
         if(/^(ready|complete|completed|done|succeeded)$/i.test(stt))break;if(/fail|reject|error|cancel|unanalyz|no_swing/i.test(stt))throw new Error(s.message||s.reason||('Analysis ended: '+stt));await sleep(3000)}
       st.textContent='';if(who===myName()){S.xp=(S.xp||0)+25;if(!S.badges.swing_lab){S.badges.swing_lab=Date.now();toast('Badge unlocked: Lab Rat. +25 XP')}save()}
-      await show(job);
-    }catch(e){st.innerHTML=`<span class="err">${esc(e.message)}</span>`;if(jobId&&!S.swings.some(x=>x.jobId===jobId))api('delete_swing_analysis',{jobId}).catch(()=>{})}
+      if(res.dataset.job===lid&&res.isConnected){const gh=$('[data-gk]',res);if(gh)gk(job,gh,await pl)}
+    }catch(e){say(`<span class="err">GolfKit: ${esc(e.message)}</span>`);if(jobId&&!job.jobId)api('delete_swing_analysis',{jobId}).catch(()=>{})}
     btn.disabled=fb.disabled=false;
   };
 };
