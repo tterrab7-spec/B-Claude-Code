@@ -147,6 +147,19 @@ pre{background:#0b1410;color:#e6f0e8;border-radius:12px;padding:14px 16px;overfl
 <p class="small">Battles are straight strokes, no handicaps. Tied on strokes, fewer putts wins. XP, levels and badges belong to the phone's owner only. Everything is stored on that one phone. Two players each scoring on their own phone, leaderboards and friend lists need accounts and a database, which is the next build. Battles add no API cost by themselves: scoring is free, each putt read is still half a cent and each swing about 6 cents.</p>
 <p class="small"><b>If you put this in front of high schoolers:</b> GolfKit keeps swing videos and may train on them. For anyone under 18 that needs a parent's OK, and before any real marketing push you want Grassy's terms on minors in writing plus an age gate in the app.</p>
 
+<h3>Points game (new)</h3>
+<p>Every round, solo or battle, also runs a points game. It is separate from the stroke score, so a kid who is losing on strokes can still win on points.</p>
+<table>
+  <tr><th>Automatic from the score</th><th>Points</th><th>Tap to claim on the hole screen</th><th>Points</th></tr>
+  <tr><td>Par</td><td>+1</td><td>Fairway hit (par 4s and 5s)</td><td>+1</td></tr>
+  <tr><td>Birdie / Eagle / Ace</td><td>+3 / +6 / +10</td><td>Sandie (up and down from a bunker)</td><td>+2</td></tr>
+  <tr><td>One-putt</td><td>+1</td><td>Closest to the pin (par 3s, one player)</td><td>+2</td></tr>
+  <tr><td>Three-putt or worse</td><td>-1</td><td>Long drive (par 4s and 5s, one player)</td><td>+1</td></tr>
+  <tr><td>First par / first birdie of the round</td><td>+2 / +3</td><td>Chip-in</td><td>+3</td></tr>
+  <tr><td>Winning a hole outright (battles)</td><td>+1</td><td>Splash (ball in the water)</td><td>-1</td></tr>
+</table>
+<p class="small">Points pop up as they are claimed, each hole ends with an animated recap, and the Card tab shows a points leaderboard with where every point came from. The claimed items are on the honor system. The points game costs nothing in API fees.</p>
+
 <h2 id="cost">5. What it costs</h2>
 <p>No subscription. You load a prepaid balance at GolfKit and each feature draws it down by a fraction of a cent. If a lookup finds nothing, it is free. The app shows your live balance and today's spend by feature under <b>More</b>.</p>
 

@@ -151,6 +151,32 @@ body{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg
 .badge.got svg{background:var(--acc);color:#0b1410;box-shadow:0 0 14px rgba(182,242,74,.5)}
 .pcard .pname{display:flex;align-items:center;gap:8px}
 @media(prefers-reduced-motion:reduce){.bolt{animation:none}}
+/* v5: points game */
+.jk{gap:6px;margin-top:10px}.jchip{font-size:12px;padding:4px 10px;min-height:30px;border-width:1.5px;opacity:.8;transition:transform .12s,background .12s}
+.jchip.on{opacity:1;animation:jpop .3s ease-out}.jchip.negc{--pc:var(--bad)}
+@keyframes jpop{0%{transform:scale(.85)}60%{transform:scale(1.14)}100%{transform:scale(1)}}
+.ptl{margin-top:10px;font-size:13px;white-space:nowrap;color:var(--mute);display:flex;align-items:center;gap:8px}.ptl b{color:var(--pc);font-size:20px;font-weight:900;font-style:italic;display:inline-block}
+.ptl b.bump{animation:bump .45s ease-out}
+@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.6) rotate(-6deg)}100%{transform:scale(1)}}
+.fpt{position:fixed;z-index:30;pointer-events:none;transform:translate(-50%,0);font-size:30px;font-weight:900;font-style:italic;color:var(--acc);text-shadow:0 2px 0 #000,0 0 14px rgba(182,242,74,.7);animation:fup .9s ease-out forwards}
+.fpt.neg{color:var(--bad);text-shadow:0 2px 0 #000,0 0 14px rgba(255,107,94,.7)}
+@keyframes fup{0%{opacity:0;transform:translate(-50%,6px) scale(.6)}20%{opacity:1;transform:translate(-50%,-14px) scale(1.25)}100%{opacity:0;transform:translate(-50%,-80px) scale(1)}}
+.recap{pointer-events:none;position:fixed;left:0;right:0;bottom:0;top:0;z-index:15;display:flex;align-items:flex-end;justify-content:center;padding:0 12px calc(96px + env(safe-area-inset-bottom));background:linear-gradient(transparent 35%,rgba(0,0,0,.6))}
+.rc{pointer-events:auto;width:100%;max-width:496px;background:#0d1712;border:2px solid var(--pop);border-radius:22px;padding:12px 14px;box-shadow:6px 6px 0 var(--pop);animation:rcin .35s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes rcin{from{transform:translateY(120%) rotate(2deg)}to{transform:none}}
+.rch{color:var(--pop);font-weight:800;letter-spacing:.12em;margin-bottom:4px}
+.rcp{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.rcp:last-of-type{border:0}
+.rci{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+.rci span{font-size:12px;font-weight:700;padding:3px 8px;border-radius:99px;background:var(--pc);color:#0b1410;opacity:0;animation:chipin .3s ease-out forwards}
+.rci span.neg{background:var(--bad)}.rci span.zip{background:var(--panel2);color:var(--mute)}
+@keyframes chipin{from{opacity:0;transform:translateX(-14px) scale(.7)}to{opacity:1;transform:none}}
+.rct{font-size:30px;font-weight:900;font-style:italic;color:var(--pc);opacity:0;animation:bigin .4s cubic-bezier(.2,1.6,.4,1) forwards}.rct.neg{color:var(--bad)}
+@keyframes bigin{from{opacity:0;transform:scale(.2) rotate(-20deg)}to{opacity:1;transform:none}}
+.pbar{display:flex;align-items:center;gap:10px;padding:7px 0}.ptn{font-size:24px;font-weight:900;font-style:italic;color:var(--pc)}
+.bar{height:12px;border-radius:99px;background:#0a120e;overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--pc),#fff);animation:grow 1s cubic-bezier(.2,.9,.3,1) both}
+@keyframes grow{from{width:0}}
+.crown{font-size:10px;font-style:normal;background:#ffd23a;color:#0b1410;padding:2px 7px;border-radius:99px;margin-left:6px;vertical-align:middle}
+@media(prefers-reduced-motion:reduce){.rci span,.rct{animation-duration:.01s}.bar i,.rc{animation:none}}
 </style>
 </head>
 <body>
@@ -294,6 +320,7 @@ V.pick=v=>{
     <p class="small"><b>Front, Center, Back</b> are the yards from you to the front, middle and back of the green. When in doubt, play the Center number.</p>
     <p class="small"><b>Par</b> is the target score for a hole. One under is a birdie, one over is a bogey. Nobody pars everything.</p>
     <p class="small"><b>Club idea</b> is a starting guess based on how far you hit driver. Set that in More and it gets smarter.</p>
+    <p class="small"><b>Points game</b> runs in every round. Pars, birdies and one-putts score automatically, three-putts cost you, and you tap to claim extras like a fairway hit, a sandie or closest to the pin.</p>
     <p class="small"><b>Read green</b>: tap where your ball is, tap where the hole is, and it tells you where to aim.</p></details>`;
   $('#lvl',v).onclick=()=>go('more');
   const nb=$('#nmok',v);if(nb)nb.onclick=()=>{const n=$('#nm',v).value.trim();if(n){S.name=n;save();V.pick(v)}};
@@ -374,6 +401,31 @@ const hd=(t,k)=>`<div class="row hd"><h1 class="grow">${esc(t)}</h1>${spot(k)}</
 const empty=(k,html)=>`<div class="card empty">${spot(k,120)}${html}</div>`;
 const HEROART='<svg class="heroart" viewBox="0 0 200 120" aria-hidden="true"><path d="M0 92q50-34 104-16t96-22v66H0z" fill="#fff" opacity=".14"/><path d="M150 62V8" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M150 8l34 12-34 12z" fill="#fff"/><circle cx="70" cy="52" r="11" fill="#fff"/><path d="M14 92q20-34 46-40" stroke="#fff" stroke-width="3" stroke-dasharray="3 8" fill="none" stroke-linecap="round" opacity=".8"/></svg>';
 const svgImg=s=>new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" '))});
+/* ---------- points game: automatic points from the score plus tap-to-claim extras ---------- */
+const JUNK={fw:['Fairway',1],sd:['Sandie',2],ctp:['Closest to pin',2],ld:['Long drive',1],ci:['Chip-in',3],wb:['Splash',-1]},ONLYONE={ctp:1,ld:1};
+const jshow=(k,par)=>k==='ctp'?par===3:k==='fw'||k==='ld'?par>3:true;
+function points(r){const P={};r.players.forEach(p=>P[p.id]={total:0,holes:{},by:{}});let fp=false,fb=false;
+  const add=(pid,n,l,v)=>{const o=P[pid];o.total+=v;(o.holes[n]||(o.holes[n]=[])).push([l,v]);o.by[l]=(o.by[l]||0)+v};
+  for(const h of r.holes){const n=h.number,ss=r.players.map(p=>(r.sc[p.id]||{})[n]||{}),pars=[],birds=[];
+    r.players.forEach((p,i)=>{const s=ss[i];
+      if(s.g){const d=s.g-h.par;if(s.g===1)add(p.id,n,'Ace',10);else if(d<=-2)add(p.id,n,'Eagle',6);else if(d===-1)add(p.id,n,'Birdie',3);else if(d===0)add(p.id,n,'Par',1);
+        if(d<=0)pars.push(p.id);if(d<=-1)birds.push(p.id);if(s.p===1)add(p.id,n,'One-putt',1);if(s.p>=3)add(p.id,n,'Three-putt',-1)}
+      if(s.j)for(const k in JUNK)if(s.j[k]&&jshow(k,h.par))add(p.id,n,JUNK[k][0],JUNK[k][1])});
+    if(!fp&&pars.length){fp=true;pars.forEach(id=>add(id,n,'First par',2))}
+    if(!fb&&birds.length){fb=true;birds.forEach(id=>add(id,n,'First birdie',3))}
+    if(r.players.length>1){const gs=ss.map(s=>s.g);if(gs.every(Boolean)){const m=Math.min(...gs);if(gs.filter(x=>x===m).length===1)add(r.players[gs.indexOf(m)].id,n,'Won the hole',1)}}}
+  return P}
+const sgn=v=>(v>0?'+':v<0?'−':'')+Math.abs(v);
+function floatPt(el,v){const b=el.getBoundingClientRect(),f=document.createElement('b');f.className='fpt'+(v<0?' neg':'');f.textContent=sgn(v);f.style.left=(b.left+b.width/2)+'px';f.style.top=b.top+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),900);try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}}
+function holeRecap(r,n){const P=points(r);if(!r.players.some(p=>((r.sc[p.id]||{})[n]||{}).g))return;document.querySelectorAll('.recap').forEach(x=>x.remove());
+  const o=document.createElement('div');o.className='recap';
+  o.innerHTML=`<div class="rc"><div class="tiny rch">HOLE ${n} · POINTS</div>${r.players.map((p,i)=>{const it=P[p.id].holes[n]||[],t=it.reduce((a,x)=>a+x[1],0);
+    return `<div class="rcp" style="--pc:${PC[i]}">${av(i,p.name,42)}<div class="grow" style="min-width:0"><div class="pname">${esc(p.name)} <span class="mute tiny" style="font-style:normal">${P[p.id].total} total</span></div><div class="rci">${it.map((x,k)=>`<span class="${x[1]<0?'neg':''}" style="animation-delay:${(.2+k*.16).toFixed(2)}s">${esc(x[0])} ${sgn(x[1])}</span>`).join('')||'<span class="zip" style="animation-delay:.2s">Nothing this hole</span>'}</div></div><b class="rct ${t<0?'neg':''}" style="animation-delay:${(.3+it.length*.16).toFixed(2)}s">${sgn(t)||0}</b></div>`}).join('')}<div class="tiny mute" style="text-align:center;margin-top:6px">Tap to close</div></div>`;
+  document.body.appendChild(o);o.onclick=()=>o.remove();setTimeout(()=>o.remove(),5200)}
+function pointsHTML(r){const P=points(r),mx=Math.max(1,...r.players.map(p=>P[p.id].total)),labs=[...new Set(r.players.flatMap(p=>Object.keys(P[p.id].by)))],top=Math.max(...r.players.map(p=>P[p.id].total)),lead=r.players.filter(p=>P[p.id].total===top);
+  return `<h2>Points game</h2><div class="card">${r.players.map((p,i)=>`<div class="pbar" style="--pc:${PC[i]}">${av(i,p.name,34)}<div class="grow" style="min-width:0"><div class="row"><span class="pname grow">${esc(p.name)}${r.players.length>1&&lead.length===1&&lead[0]===p&&top>0?' <span class="crown">LEADS</span>':''}</span><b class="ptn">${P[p.id].total}</b></div><div class="bar"><i style="width:${Math.max(3,P[p.id].total/mx*100)}%;animation-delay:${i*.12}s"></i></div></div></div>`).join('')}
+    ${labs.length?`<details style="margin-top:8px"><summary class="small">Where the points came from</summary><table style="margin-top:6px"><tr><th></th>${r.players.map((p,i)=>`<th style="color:${PC[i]}">${esc(p.name.slice(0,8))}</th>`).join('')}</tr>${labs.map(l=>`<tr><td style="text-align:left" class="small mute">${esc(l)}</td>${r.players.map(p=>{const v=P[p.id].by[l];return `<td class="${v<0?'oo':''}">${v?sgn(v):''}</td>`}).join('')}</tr>`).join('')}</table></details>`:''}
+    <details style="margin-top:8px"><summary class="small">How points work</summary><p class="small mute">Automatic from your score: par +1, birdie +3, eagle +6, ace +10, one-putt +1, three-putt −1, first par of the round +2, first birdie +3, winning a hole outright +1. Tap to claim on the hole screen: fairway hit +1, sandie (up and down from a bunker) +2, closest to the pin on par 3s +2, long drive +1, chip-in +3, splash (ball in the water) −1.</p></details></div>`}
 const LEVELS=['Range Rat','Weekend Hacker','Fairway Finder','Pin Seeker','Stick','Tour Sauce'];
 const BADGES={first_round:['First Loop','Finish 9 holes'],first_par:['Par Train','Make your first par'],first_birdie:['Birdie Juice','Make your first birdie'],no_3putt:['No Three-Jacks','9+ holes without a three-putt'],green_reader:['Green Whisperer','Read 5 greens in one round'],sniper:['Sniper','Three one-putts in one round'],battle_w:['Battle Winner','Win a battle'],swing_lab:['Lab Rat','Analyze your first swing'],broke_100:['Broke 100','18 holes under 100'],broke_90:['Broke 90','18 holes under 90'],broke_80:['Broke 80','18 holes under 80']};
 const level=()=>{const i=Math.floor((S.xp||0)/400);return {i,name:LEVELS[Math.min(i,LEVELS.length-1)],into:(S.xp||0)%400}};
@@ -400,7 +452,7 @@ function battleLine(r){const b=battle(r);if(!b.thru)return 'Battle on. Enter sco
   if(r.players.length===2){const d=b.rows[1].g-b.rows[0].g,k=d>0?0:1;
     return `${d===0?`<b>All square</b>${b.onPutts?` (${esc(b.leader.p.name)} ahead on putts)`:''}`:`<b style="color:${PC[k]}">${esc(b.rows[k].p.name)} up ${Math.abs(d)}</b>`} thru ${b.thru} · strokes ${b.rows[0].g} to ${b.rows[1].g}`}
   return b.leader?`<b style="color:${PC[b.leader.i]}">${esc(b.leader.p.name)}</b> leads thru ${b.thru} · ${b.rows.map(x=>x.g).join(' / ')}`:`Tied thru ${b.thru}`}
-function award(r){const t=totals(r),got=[];let xp=t.holes*10+t.pars*20+t.birdies*50+t.eagles*150+t.one*15+t.reads*5;
+function award(r){const t=totals(r),got=[];let xp=t.holes*10+t.pars*20+t.birdies*50+t.eagles*150+t.one*15+t.reads*5+Math.max(0,points(r).p1.total)*5;
   const B=(k,c)=>{if(c&&!S.badges[k]){S.badges[k]=Date.now();got.push(k)}};
   B('first_round',t.holes>=9);B('first_par',t.pars>0);B('first_birdie',t.birdies+t.eagles>0);B('no_3putt',t.puttHoles>=9&&t.three===0);B('green_reader',t.reads>=5);B('sniper',t.one>=3);
   if(r.holes.length>=18&&t.holes===r.holes.length){B('broke_100',t.gross<100);B('broke_90',t.gross<90);B('broke_80',t.gross<80)}
@@ -413,7 +465,7 @@ function endRound(){const r=S.round;if(!r)return;const t=totals(r),b=r.players.l
       r:{name:r.name,tee:r.tee,started:r.started,players:r.players,sc:r.sc,hcp:r.hcp?{playingHandicap:r.hcp.playingHandicap,playingHandicapDisplay:r.hcp.playingHandicapDisplay}:null,holes:r.holes.map(h=>({number:h.number,par:h.par,yards:h.yards,strokesReceived:h.strokesReceived||0}))}})}
   S.history=S.history.slice(0,30);S.round=null;viewRec=null;save();for(const k in H)delete H[k];for(const k in G)delete G[k];render();
   if(a)note(`<div style="text-align:center">${b&&b.thru&&b.leader?`<div style="display:flex;justify-content:center;align-items:flex-end;gap:6px">${av(b.leader.i,b.leader.p.name,72)}${TROPHY(84)}</div>`:TROPHY(96)}</div><div class="big">+${a.xp} XP</div><p>${b&&b.thru?(b.leader?`<b>${esc(b.leader.p.name)}</b> takes the battle${b.onPutts?' on fewer putts, tied on strokes at '+b.sorted[0].g:', '+b.sorted.map(x=>x.g).join(' to ')}.`:'The battle ends in a tie.'):'Round saved.'}</p>
-    ${a.up?`<p>Level up. You are now a <b>${esc(level().name)}</b>.</p>`:''}${a.got.length?`<p class="small mute">New badge${a.got.length>1?'s':''}: ${a.got.map(k=>`<b>${esc(BADGES[k][0])}</b>`).join(', ')}</p>`:''}`);
+    ${(()=>{const P=points(r),top=Math.max(...r.players.map(p=>P[p.id].total)),w=r.players.filter(p=>P[p.id].total===top);return r.players.length>1?`<p>Points game: ${w.length===1?`<b>${esc(w[0].name)}</b> wins with ${top}`:`tied at ${top}`}.</p>`:`<p>Game points: <b>${top}</b>.</p>`})()}${a.up?`<p>Level up. You are now a <b>${esc(level().name)}</b>.</p>`:''}${a.got.length?`<p class="small mute">New badge${a.got.length>1?'s':''}: ${a.got.map(k=>`<b>${esc(BADGES[k][0])}</b>`).join(', ')}</p>`:''}`);
   if(a){if(b&&b.thru&&b.leader)party(b.leader.p.name+' wins',PC[b.leader.i]);else if(a.up)party('Level up','#ff4fa3')}}
 function clubFor(y){const d=+S.driver||220,bag=[['Driver',1],['3 wood',.9],['5 wood',.84],['Hybrid',.8],['5 iron',.72],['6 iron',.68],['7 iron',.63],['8 iron',.58],['9 iron',.53],['Pitching wedge',.48],['Gap wedge',.42],['Sand wedge',.36],['Lob wedge',.28]];
   if(y<25)return 'Chip or putt it';if(y>d+5)return 'Driver. You will not get there in one, so tap the map to plan the next shot';
@@ -430,16 +482,17 @@ function shareCard(r,imgs=[],bolt=null){const W=1080,Hh=1920,c=document.createEl
     if(win){x.fillStyle='rgba(182,242,74,.12)';x.fillRect(70+cw*i+8,300,cw-16,460)}
     if(imgs[i]){const sz=n>2?110:150;x.drawImage(imgs[i],cx-sz/2,318-(n>2?4:26),sz,sz)}T(p.name.slice(0,12).toUpperCase(),cx,n>2?478:500,F(n>2?40:60,900),PC[i],'center');T(sc||'-',cx,n>2?620:680,F(n>2?130:190,900),'#fff','center');T(win?(b.onPutts?'WINS ON PUTTS':'WINNER'):'STROKES',cx,710,F(30,800),win?'#b6f24a':'#8fa598','center')});
   if(bolt&&n===2)x.drawImage(bolt,W/2-50,470,100,150);
-  const rows=statRows(r,b,Ts).slice(multi?1:0,multi?10:9);let y=900;
-  for(const row of rows){x.fillStyle='rgba(255,255,255,.06)';x.fillRect(70,y-52,W-140,80);if(n===1)T(row.label.toUpperCase(),110,y,F(24,700),'#8fa598');else T(row.label.toUpperCase(),W/2,n===2?y:y-20,F(n===2?24:18,700),'#8fa598','center');
+  const rows=statRows(r,b,Ts).slice(multi?1:0,multi?11:10);let y=880;
+  for(const row of rows){x.fillStyle='rgba(255,255,255,.06)';x.fillRect(70,y-50,W-140,76);if(n===1)T(row.label.toUpperCase(),110,y,F(24,700),'#8fa598');else T(row.label.toUpperCase(),W/2,n===2?y:y-20,F(n===2?24:18,700),'#8fa598','center');
     if(n===2){T(row.txt[0],110,y,F(38,800),row.win===0?PC[0]:'#fff');T(row.txt[1],W-110,y,F(38,800),row.win===1?PC[1]:'#fff','right')}
     else if(n===1)T(row.txt[0],W-110,y,F(38,800),'#fff','right');
     else r.players.forEach((p,i)=>T(row.txt[i],70+cw*i+cw/2,y+12,F(28,800),row.win===i?PC[i]:'#fff','center'));
-    y+=98}
+    y+=90}
   T('Played on Pin High',W/2,Hh-60,F(28,600),'#8fa598','center');return c}
 function statRows(r,b,Ts){const n=r.players.length,mk=(label,vals,txt,better)=>{let win=null;const nums=vals.filter(v=>v!=null);if(better&&nums.length===n&&n>1){const best=better==='low'?Math.min(...nums):Math.max(...nums);if(vals.filter(v=>v===best).length===1)win=vals.indexOf(best)}return {label,txt:txt||vals.map(v=>v==null?'-':String(v)),win}};
   const per=(a,c)=>c?+(a/c).toFixed(2):null,rows=[];
   if(b)rows.push(mk('Strokes',b.rows.map(x=>b.thru?x.g:null),null,'low'),mk('Holes won',b.rows.map(x=>x.w),null,'high'));else rows.push(mk('Strokes',[Ts[0].holes?Ts[0].gross:null]));
+  {const P=points(r);rows.push(mk('Game points',r.players.map(p=>P[p.id].total),null,'high'))}
   rows.push(mk('Putts',Ts.map(t=>t.puttHoles?t.putts:null),null,'low'),mk('One-putts',Ts.map(t=>t.one),null,'high'),mk('Three-putts',Ts.map(t=>t.puttHoles?t.three:null),null,'low'),
     mk('Green reads used',Ts.map(t=>t.reads),null,'high'),mk('Putts a hole with a read',Ts.map(t=>per(t.readP,t.readH)),null,'low'),mk('Putts a hole without',Ts.map(t=>per(t.noP,t.noH)),null,'low'),
     mk('Pars or better',Ts.map(t=>t.pars+t.birdies+t.eagles),null,'high'),mk('Best hole',Ts.map(t=>t.best?t.best.d:null),Ts.map(t=>t.best?rel(t.best.d)+' on '+t.best.n:'-'),'low'));
@@ -470,7 +523,8 @@ V.hole=async v=>{
     return `<div class="card pcard" style="--pc:${PC[i]}"><div class="row"><span class="pname grow">${av(i,p.name,34)}${esc(p.name)}</span><span class="pill ok" id="rd-${p.id}" ${s.rd?'':'hidden'}>read the green</span></div>
     <div class="row" style="margin-top:8px"><div class="grow"><div class="tiny mute">STROKES</div><div class="step">${B('g',-1)}<b id="sg-${p.id}">${s.g||'–'}</b>${B('g',1)}</div></div>
     <div class="grow"><div class="tiny mute">PUTTS</div><div class="step">${B('p',-1)}<b id="sp-${p.id}">${s.p!=null?s.p:'–'}</b>${B('p',1)}</div></div></div>
-    <div class="small mute" id="sn-${p.id}" style="margin-top:8px"></div></div>`}).join('')}
+    <div class="row wrap jk">${Object.entries(JUNK).filter(([k])=>jshow(k,hc.par)).map(([k,[l,pv]])=>`<button class="chip jchip ${pv<0?'negc':''} ${s.j&&s.j[k]?'on':''}" data-j="${k}" data-p="${p.id}">${l} ${sgn(pv)}</button>`).join('')}</div>
+    <div class="ptl"><span><b id="ph-${p.id}">0</b> this hole</span><span>·</span><span><b id="pt-${p.id}">0</b> points</span></div><div class="small mute" id="sn-${p.id}" style="margin-top:4px"></div></div>`}).join('')}
   <button class="pri" id="save" style="width:100%;margin-top:4px">${idx>=r.holes.length-1?(multi?'Finish battle':'Finish round'):'Next hole ›'}</button>
   <button class="ghost sm" id="end" style="width:100%;margin-top:6px">End round</button>`;
   const mv=d=>{const j=idx+d;if(j>=0&&j<r.holes.length){r.cur=r.holes[j].number;save();render()}};
@@ -479,13 +533,20 @@ V.hole=async v=>{
   $('#end',v).onclick=async()=>{if(await ask('<b>End this round?</b><p class="mute small">Scores are saved to Rounds on the Card tab.</p>','End round'))endRound()};
   const lines=()=>{for(const p of r.players){const s=(r.sc[p.id]||{})[n],sr=p.id==='p1'?(hc.strokesReceived||0):0;
       $('#sn-'+p.id,v).textContent=s&&s.g?`${rel(s.g-hc.par)}${p.id==='p1'&&r.hcp?` · net ${s.g-sr} · ${Math.max(0,2+hc.par+sr-s.g)} pts`:''}${s.p===1?' · one-putt':s.p>=3?' · '+s.p+'-putt':''}`:''}
+    const P=points(r);for(const p of r.players){const t=P[p.id].total,hp=(P[p.id].holes[n]||[]).reduce((a,x)=>a+x[1],0),e=$('#pt-'+p.id,v),eh=$('#ph-'+p.id,v);eh.textContent=sgn(hp)||'0';
+      if(e.textContent!==String(t)){const first=e.dataset.init;e.textContent=t;e.dataset.init=1;if(first){e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}}}
     if(multi)$('#mstat',v).innerHTML=battleLine(r)};
   lines();
-  v.onclick=e=>{const b=e.target.closest('button[data-k]');if(!b)return;const pid=b.dataset.p,m=r.sc[pid]||(r.sc[pid]={}),s=m[n]||(m[n]={}),k=b.dataset.k,d=+b.dataset.d;
+  v.onclick=e=>{const jb=e.target.closest('button[data-j]');
+    if(jb){const pid=jb.dataset.p,k=jb.dataset.j,m=r.sc[pid]||(r.sc[pid]={}),s=m[n]||(m[n]={}),j=s.j||(s.j={});j[k]=j[k]?0:1;jb.classList.toggle('on',!!j[k]);
+      if(j[k]&&ONLYONE[k])for(const p of r.players)if(p.id!==pid){const o=((r.sc[p.id]||{})[n]||{}).j;if(o&&o[k]){o[k]=0;const ob=v.querySelector(`button[data-j="${k}"][data-p="${p.id}"]`);if(ob)ob.classList.remove('on')}}
+      if(j[k])floatPt(jb,JUNK[k][1]);save();lines();return}
+    const b=e.target.closest('button[data-k]');if(!b)return;const pid=b.dataset.p,m=r.sc[pid]||(r.sc[pid]={}),s=m[n]||(m[n]={}),k=b.dataset.k,d=+b.dataset.d;
     if(k==='g')s.g=Math.max(1,(s.g||hc.par-d)+d);else s.p=Math.max(0,(s.p==null?(d>0?1:2):s.p)+d);
     $('#sg-'+pid,v).textContent=s.g||'–';$('#sp-'+pid,v).textContent=s.p!=null?s.p:'–';save();lines()};
   $('#save',v).onclick=()=>{let best=null;r.players.forEach((p,i)=>{const s=(r.sc[p.id]||{})[n];if(s&&s.g&&(!best||s.g<best.g))best={g:s.g,i,p}});
-    if(best){const d=best.g-hc.par;if(best.g===1)party('Ace!!',PC[best.i]);else if(d<=-1)party((multi?best.p.name+' ':'')+rel(d),PC[best.i]);else if(d===0&&!multi)toast('Par. Clean.')}
+    if(best){const d=best.g-hc.par;if(best.g===1)party('Ace!!',PC[best.i]);else if(d<=-1)party((multi?best.p.name+' ':'')+rel(d),PC[best.i]);}
+    holeRecap(r,n);
     if(idx>=r.holes.length-1)go('card');else mv(1)};
   if(!r.geo){$('#src span',v).textContent='No GPS mapping for this course. Scorecard only.';return}
   let d;try{d=await loadHole(n)}catch(e){if(my===token){$('#src span',v).textContent=e.message;$('#src',v).classList.add('err')}return}
@@ -671,7 +732,7 @@ function recapHTML(r){
     :multi?`<table><tr><th></th>${r.players.map((p,i)=>`<th style="color:${PC[i]}">${esc(p.name.slice(0,8))}</th>`).join('')}</tr>${rows.map(x=>`<tr><td style="text-align:left" class="small mute">${esc(x.label)}</td>${x.txt.map((s,i)=>`<td style="${x.win===i?'color:'+PC[i]+';font-weight:800':''}">${esc(s)}</td>`).join('')}</tr>`).join('')}</table>`
     :rows.map(x=>`<div class="kv"><span>${esc(x.label)}</span><span>${esc(x.txt[0])}</span></div>`).join('');
   const clips=S.swings.filter(s=>s.round===r.started);
-  return `${head}${table}<h2>${multi?'Tale of the tape':'Your numbers'}</h2><div class="card">${tape}</div>
+  return `${head}${pointsHTML(r)}${table}<h2>${multi?'Tale of the tape':'Your numbers'}</h2><div class="card">${tape}</div>
     <h2>Green reading report</h2><div class="card">${readReport(r,Ts)}</div>
     ${clips.length?`<h2>Clips from this round</h2><div class="list">${clips.map(s=>`<button data-clip="${esc(s.jobId)}"><b>${esc(s.who||'')} · ${s.kind==='tracer'?'Shot tracer':'Swing'}${s.hole?' · hole '+s.hole:''}</b><span class="mute small">${esc(s.club||'')}${s.score!=null?' · score '+esc(s.score):''}</span></button>`).join('')}</div>`:''}`}
 V.card=v=>{
